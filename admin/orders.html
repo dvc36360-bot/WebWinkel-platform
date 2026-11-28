@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,6 +17,7 @@ a{color:inherit;text-decoration:none}
 button,input,textarea,select{font:inherit}
 button{border:0;border-radius:10px;padding:11px 16px;background:var(--gold);color:#111;font-weight:750;cursor:pointer}
 button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.danger{background:#572626;color:#ffdada;border:1px solid #8c4141}
 button:disabled{opacity:.55;cursor:not-allowed}
 .wrap{width:min(1120px,92%);margin:auto}
 .nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:#08090bee;backdrop-filter:blur(14px);z-index:5}
@@ -34,7 +36,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .notice.error{border-color:#713b3b;color:#ffb4b4}
 .notice.ok{border-color:#315d49;color:#a8efca}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
-table{width:100%;border-collapse:collapse;min-width:850px}
+table{width:100%;border-collapse:collapse;min-width:1000px}
 th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--gold);font-size:12px;text-transform:uppercase}
 input,textarea,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0c0e11;color:var(--text);outline:none;margin:4px 0}
@@ -43,8 +45,61 @@ textarea{min-height:75px;resize:vertical}
 .notify-form{min-width:230px}
 .notify-form button{width:100%;margin-top:6px}
 .status{display:inline-block;border-radius:30px;padding:3px 9px;background:#242932;color:#ddd;font-size:12px}
+.actions{display:grid;gap:8px;min-width:115px}
+.actions button{width:100%}
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);margin-top:60px;font-size:13px}
-@media(max-width:700px){.navin{align-items:flex-start;flex-direction:column}.links{gap:13px}.section{padding:34px 0}.section h1{font-size:34px}}
+
+/* Premium confirmation modal */
+.modal-backdrop{
+ position:fixed;inset:0;z-index:1000;
+ display:none;align-items:center;justify-content:center;
+ padding:20px;background:rgba(0,0,0,.78);
+ backdrop-filter:blur(9px)
+}
+.modal-backdrop.show{display:flex}
+.modal{
+ width:min(440px,100%);padding:28px;
+ background:linear-gradient(145deg,#191c21,#0e1013);
+ border:1px solid #514329;border-radius:20px;
+ box-shadow:0 25px 90px #000b;
+ animation:modalIn .2s ease-out
+}
+@keyframes modalIn{
+ from{opacity:0;transform:translateY(12px) scale(.98)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+.modal-icon{
+ width:52px;height:52px;border-radius:15px;
+ display:grid;place-items:center;
+ background:#382222;border:1px solid #754141;
+ color:#ffaaaa;font-size:25px;margin-bottom:18px
+}
+.modal h2{font-size:23px;margin:0 0 8px}
+.modal p{color:var(--muted);font-size:14px;margin:0}
+.modal-actions{display:flex;gap:10px;margin-top:25px}
+.modal-actions button{flex:1}
+.modal-actions .cancel{background:#242932;color:#eee;border:1px solid #3b4049}
+.modal-actions .confirm{background:#8c3535;color:white;border:1px solid #b34c4c}
+.modal-actions .confirm:hover{background:#a33d3d}
+.modal .order-ref{display:block;color:var(--gold);font-weight:800;margin-top:10px}
+.toast{
+ position:fixed;right:20px;bottom:20px;z-index:1100;
+ max-width:min(380px,calc(100% - 40px));
+ padding:14px 18px;border-radius:12px;
+ background:#171b1e;border:1px solid #315d49;
+ color:#a8efca;box-shadow:0 12px 40px #0009;
+ display:none
+}
+.toast.show{display:block;animation:modalIn .2s ease}
+.toast.error{border-color:#713b3b;color:#ffb4b4}
+@media(max-width:700px){
+ .navin{align-items:flex-start;flex-direction:column}
+ .links{gap:13px}
+ .section{padding:34px 0}
+ .section h1{font-size:34px}
+ .modal{padding:23px}
+ .modal-actions{flex-direction:column}
+}
 </style>
 </head>
 <body>
@@ -76,6 +131,22 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);margin
 <footer>
 <div class="wrap">© <span id="year"></span> WebWinkel. Built in South Africa.</div>
 </footer>
+
+<!-- Custom Delete Confirmation -->
+<div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal">
+  <div class="modal-icon">!</div>
+  <h2 id="modalTitle">Delete this order?</h2>
+  <p>This action cannot be undone. The order and its linked notifications and push subscriptions may be permanently deleted.</p>
+  <span class="order-ref" id="deleteOrderRef"></span>
+  <div class="modal-actions">
+   <button class="cancel" id="cancelDelete" type="button">Cancel</button>
+   <button class="confirm" id="confirmDelete" type="button">Delete Permanently</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -109,6 +180,47 @@ function esc(v){
  }[c]));
 }
 
+let pendingDeleteId=null;
+let pendingDeleteNumber='';
+
+const deleteModal=document.getElementById('deleteModal');
+const confirmDeleteBtn=document.getElementById('confirmDelete');
+
+function openDeleteModal(id,orderNumber){
+ pendingDeleteId=id;
+ pendingDeleteNumber=orderNumber;
+ document.getElementById('deleteOrderRef').textContent='Order: '+orderNumber;
+ deleteModal.classList.add('show');
+}
+
+function closeDeleteModal(){
+ deleteModal.classList.remove('show');
+ pendingDeleteId=null;
+ pendingDeleteNumber='';
+ confirmDeleteBtn.disabled=false;
+ confirmDeleteBtn.textContent='Delete Permanently';
+}
+
+document.getElementById('cancelDelete').addEventListener('click',closeDeleteModal);
+
+deleteModal.addEventListener('click',e=>{
+ if(e.target===deleteModal)closeDeleteModal();
+});
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&deleteModal.classList.contains('show'))closeDeleteModal();
+});
+
+let toastTimer;
+function showToast(message,isError=false){
+ const toast=document.getElementById('toast');
+ toast.textContent=message;
+ toast.classList.toggle('error',isError);
+ toast.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.classList.remove('show'),4000);
+}
+
 async function loadOrders(){
  const host=document.getElementById('orders');
  host.innerHTML='<div class="notice">Loading orders...</div>';
@@ -139,6 +251,7 @@ async function loadOrders(){
  <th>Payment</th>
  <th>Update</th>
  <th>Customer Notification</th>
+ <th>Actions</th>
  </tr>
  </thead>
  <tbody>
@@ -195,6 +308,14 @@ async function loadOrders(){
  <div id="nr-${esc(o.id)}" class="small"></div>
  </form>
  </td>
+
+ <td>
+ <div class="actions">
+  <button class="danger" onclick="askDeleteOrder('${esc(o.id)}','${esc(o.order_number)}')">
+   Delete Order
+  </button>
+ </div>
+ </td>
  </tr>
  `).join('')}
  </tbody>
@@ -209,8 +330,8 @@ window.saveOrder=async id=>{
   .update({status,payment_status})
   .eq('id',id);
 
- if(error) alert('Could not update order: '+error.message);
- else alert('Order updated successfully.');
+ if(error)showToast('Could not update order: '+error.message,true);
+ else showToast('Order updated successfully.');
 };
 
 window.sendCustomerNotification=async(event,orderId)=>{
@@ -249,10 +370,38 @@ window.sendCustomerNotification=async(event,orderId)=>{
 
  result.textContent='Notification sent successfully!';
  result.style.color='#65c99a';
+ showToast('Customer notification sent.');
 
  document.getElementById('nt-'+orderId).value='';
  document.getElementById('nm-'+orderId).value='';
 };
+
+window.askDeleteOrder=(id,orderNumber)=>{
+ openDeleteModal(id,orderNumber);
+};
+
+confirmDeleteBtn.addEventListener('click',async()=>{
+ if(!pendingDeleteId)return;
+
+ const id=pendingDeleteId;
+ confirmDeleteBtn.disabled=true;
+ confirmDeleteBtn.textContent='Deleting...';
+
+ const {error}=await db
+  .from('orders')
+  .delete()
+  .eq('id',id);
+
+ if(error){
+  closeDeleteModal();
+  showToast('Could not delete order: '+error.message,true);
+  return;
+ }
+
+ closeDeleteModal();
+ showToast('Order '+pendingDeleteNumber+' deleted successfully.');
+ await loadOrders();
+});
 
 (async()=>{
  if(await requireAdmin()) await loadOrders();
