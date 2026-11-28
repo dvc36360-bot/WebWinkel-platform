@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090b"><title>My Website | WebWinkel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090b;--panel:#121418;--panel2:#191c21;--text:#f5f5f2;--muted:#a4a8b0;--gold:#d6ad58;--line:#292d34;--danger:#e36b6b;--green:#65c99a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button,.btn{border:0;border-radius:10px;padding:12px 18px;background:var(--gold);color:#111;font-weight:750;cursor:pointer;display:inline-block}button.secondary,.btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:not-allowed}.wrap{width:min(1120px,92%);margin:auto}.nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:#08090bee;backdrop-filter:blur(14px);z-index:5}.navin{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0}.brand{font-size:23px;font-weight:900;letter-spacing:-1px}.brand span{color:var(--gold)}.links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.links a{color:var(--muted);font-size:14px}.links a:hover,.links a.active{color:var(--gold)}.hero{padding:85px 0 65px}.eyebrow{color:var(--gold);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}.hero h1{font-size:clamp(40px,7vw,76px);line-height:1.02;max-width:850px;margin:16px 0}.hero p,.muted{color:var(--muted)}.hero p{max-width:650px;font-size:18px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.section{padding:48px 0}.section h2{font-size:32px;margin:0 0 10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:17px}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:23px}.price{font-size:32px;font-weight:900;color:var(--gold);margin:10px 0}.tag{display:inline-block;border:1px solid #57482b;color:var(--gold);border-radius:30px;padding:4px 10px;font-size:12px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:13px;color:var(--muted)}input,textarea,select{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:#0c0e11;color:var(--text);outline:none}input:focus,textarea:focus,select:focus{border-color:var(--gold)}textarea{min-height:100px;resize:vertical}.form{max-width:620px}.notice{padding:12px 14px;border-radius:10px;background:#1b1e23;border:1px solid var(--line);margin:12px 0}.notice.error{border-color:#713b3b;color:#ffb4b4}.notice.ok{border-color:#315d49;color:#a8efca}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--gold);font-size:12px;text-transform:uppercase}footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);margin-top:60px;font-size:13px}.mobile{display:none}.hidden{display:none!important}.feature{color:var(--muted);padding-left:18px}.feature li{margin:5px 0}.status{display:inline-block;border-radius:30px;padding:3px 9px;background:#242932;color:#ddd;font-size:12px}.small{font-size:12px;color:var(--muted)}
+@media(max-width:700px){.navin{align-items:flex-start;flex-direction:column}.links{gap:13px}.hero{padding:58px 0 40px}.section{padding:34px 0}.hero p{font-size:16px}}
+</style></head><body>
+<header class="nav"><div class="wrap navin"><a class="brand" href="index.html">Web<span>Winkel</span></a>
+<nav class="links"><a href="index.html">Home</a><a href="pricing.html">Pricing</a><a href="my-website.html">My Website</a><a href="notifications.html">Notifications</a><a class="btn" style="padding:8px 13px" href="pricing.html">Get Started</a></nav></div></header>
+<main class="wrap">
+<section class="section"><div class="eyebrow">Customer portal</div><h1>My Website</h1><p class="muted">Enter the private access token you received after placing your order.</p>
+<div class="card form"><form id="lookup"><div class="field"><label for="token">Order access token</label><input id="token" required autocomplete="off" placeholder="Paste your access token"></div><button>View My Order</button></form><div id="details"></div></div></section>
+</main><footer><div class="wrap">© <span id="year"></span> WebWinkel. Built in South Africa.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://xwosloizolfwaihmumbl.supabase.co';
+const SUPABASE_KEY='sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+document.getElementById('year').textContent=new Date().getFullYear();
+
+const tokenInput=document.getElementById('token'), details=document.getElementById('details');
+tokenInput.value=sessionStorage.getItem('ww_access_token')||'';
+document.getElementById('lookup').addEventListener('submit',async e=>{e.preventDefault();details.innerHTML='<div class="notice">Loading...</div>';
+const token=tokenInput.value.trim();const {data,error}=await db.rpc('get_customer_order',{p_access_token:token});
+if(error||!data?.length){details.innerHTML='<div class="notice error">No order was found for that access token.</div>';return}
+const o=data[0];details.innerHTML=`<div class="notice ok"><b>Order ${esc(o.order_number)}</b><p>Package: ${esc(o.package_name)}</p><p>Project status: <span class="status">${esc(o.status)}</span></p><p>Payment status: <span class="status">${esc(o.payment_status)}</span></p><p class="small">Submitted: ${new Date(o.created_at).toLocaleString()}</p><a class="btn secondary" href="notifications.html">View Notifications</a></div>`;
+sessionStorage.setItem('ww_access_token',token)});
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+</script></body></html>
