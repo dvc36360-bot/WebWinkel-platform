@@ -26,5 +26,13 @@ if(error){host.innerHTML='<div class="notice error">Packages could not be loaded
 if(!data?.length){host.innerHTML='<div class="notice">No packages are available yet. Please check back soon.</div>';return}
 host.innerHTML=data.map(p=>{let f=Array.isArray(p.features)?p.features:[];return `<article class="card"><span class="tag">Website package</span><h2>${esc(p.name)}</h2><div class="price">${esc(p.currency||'ZAR')} ${Number(p.price).toLocaleString('en-ZA',{minimumFractionDigits:2})}</div><p class="muted">${esc(p.description||'Website package')}</p><ul class="feature">${f.map(x=>`<li>${esc(typeof x==='string'?x:(x.name||x.title||''))}</li>`).join('')}</ul><a class="btn" href="order.html?product=${encodeURIComponent(p.id)}">Choose Package</a></article>`}).join('')})();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+(async()=>{
+ const result=await db
+  .from('products')
+  .select('id,name,is_active')
+  .eq('is_active',true);
 
+ console.log('CLIENT TEST:',result);
+ alert(JSON.stringify(result.data||result.error));
+})();
 </script></body></html>
