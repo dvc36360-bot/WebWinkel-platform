@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090b">
+<link rel="manifest" href="../manifest.json">
 <title>Admin Login | WebWinkel</title>
 <style>
 :root{--bg:#08090b;--panel:#121418;--text:#f5f5f2;--muted:#a4a8b0;--gold:#d6ad58;--line:#292d34}
@@ -22,13 +23,10 @@ h1{font-size:42px;margin:8px 0 20px}
 label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
 input{width:100%;padding:13px;background:#08090b;color:white;border:1px solid var(--line);border-radius:9px;font:inherit}
 button{padding:12px 18px;border:0;border-radius:9px;background:var(--gold);color:#111;font-weight:bold;cursor:pointer;margin:7px 5px 7px 0}
-button.secondary{background:transparent;color:white;border:1px solid var(--line)}
 button:disabled{opacity:.5}
 .notice{padding:12px;margin:13px 0;border-radius:9px;background:#1b1e23;border:1px solid var(--line);overflow-wrap:anywhere}
 .error{color:#ffb4b4;border-color:#713b3b}
-.ok{color:#a8efca;border-color:#315d49}
 .hidden{display:none!important}
-.muted{color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}
 </style>
 </head>
@@ -56,33 +54,24 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
       <button id="loginBtn" type="submit">Sign In</button>
     </form>
 
-    <div id="setup" class="hidden">
-      <div class="notice ok">
-        You are signed in as a WebWinkel administrator.
-      </div>
-      <h3>Enable Push Notifications</h3>
-      <p class="muted">
-        Allow WebWinkel to send notifications to this device when new
-        orders arrive and when important payment reminders are due.
-      </p>
-      <button id="enablePush">Enable Notifications</button>
-      <button id="continueBtn" class="secondary">Continue to Dashboard</button>
-    </div>
-
     <div id="msg"></div>
   </section>
 </main>
 
-<footer><div class="wrap">© <span id="year"></span> WebWinkel. Built in South Africa.</div></footer>
+<footer>
+  <div class="wrap">© <span id="year"></span> WebWinkel. Built in South Africa.</div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://xwosloizolfwaihmumbl.supabase.co';
 const SUPABASE_KEY='sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
 
-const VAPID_PUBLIC_KEY='BEU3ep8dwajMlBvqlZCb2O8Ppw1rINO23zgUlRGm2vtw1Ir97U-XVZJz0aixq-Pl7wqnWDLu_H3qMgmGiAtWK2M';
+const db=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 $('year').textContent=new Date().getFullYear();
@@ -95,15 +84,9 @@ function showMessage(message,type=''){
   $('msg').appendChild(box);
 }
 
-function urlBase64ToUint8Array(base64String){
-  const padding='='.repeat((4-base64String.length%4)%4);
-  const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
-  const raw=atob(base64);
-  return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)));
-}
-
 $('loginForm').addEventListener('submit',async event=>{
   event.preventDefault();
+
   const button=$('loginBtn');
   button.disabled=true;
   showMessage('Signing in...');
@@ -125,105 +108,12 @@ $('loginForm').addEventListener('submit',async event=>{
       throw new Error('This account does not have admin access.');
     }
 
-    $('loginForm').classList.add('hidden');
-    $('setup').classList.remove('hidden');
-    $('msg').innerHTML='';
+    location.href='dashboard.html';
+
   }catch(error){
     showMessage(error.message||'Login failed.','error');
     button.disabled=false;
   }
-});
-
-$('enablePush').addEventListener('click',async()=>{
-  const button=$('enablePush');
-  button.disabled=true;
-  showMessage('Registering this device...');
-
-  try{
-    if(!('serviceWorker' in navigator))
-      throw new Error('Service Workers are not supported by this browser.');
-
-    if(!('PushManager' in window))
-      throw new Error('Push notifications are not supported by this browser.');
-
-    if(!('Notification' in window))
-      throw new Error('Notification permission is not available.');
-
-    if(!window.isSecureContext)
-      throw new Error('Push notifications require HTTPS.');
-
-    const {data:{user},error:userError}=await db.auth.getUser();
-    if(userError) throw userError;
-    if(!user) throw new Error('Please sign in again.');
-
-    const permission=await Notification.requestPermission();
-    if(permission!=='granted')
-      throw new Error('Notification permission was not granted.');
-
-    // Register root service worker for the GitHub Pages project.
-    const registration=await navigator.serviceWorker.register(
-      '../sw.js',
-      {scope:'../'}
-    );
-
-    await navigator.serviceWorker.ready;
-
-    let subscription=await registration.pushManager.getSubscription();
-
-    if(!subscription){
-      subscription=await registration.pushManager.subscribe({
-        userVisibleOnly:true,
-        applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-      });
-    }
-
-    const json=subscription.toJSON();
-    if(!json.keys?.p256dh||!json.keys?.auth)
-      throw new Error('The browser did not provide valid subscription keys.');
-
-    const record={
-      user_type:'admin',
-      admin_user_id:user.id,
-      order_id:null,
-      endpoint:subscription.endpoint,
-      p256dh:json.keys.p256dh,
-      auth:json.keys.auth
-    };
-
-    // Update an existing endpoint or insert a new one.
-    const {data:existing,error:findError}=await db
-      .from('push_subscriptions')
-      .select('id')
-      .eq('endpoint',subscription.endpoint)
-      .maybeSingle();
-
-    if(findError) throw findError;
-
-    let saveResult;
-
-    if(existing){
-      saveResult=await db
-        .from('push_subscriptions')
-        .update(record)
-        .eq('id',existing.id);
-    }else{
-      saveResult=await db
-        .from('push_subscriptions')
-        .insert(record);
-    }
-
-    if(saveResult.error) throw saveResult.error;
-
-    showMessage('Push notifications enabled and this device was registered successfully.','ok');
-    $('enablePush').textContent='Notifications Enabled';
-  }catch(error){
-    showMessage(error.message||'Could not register this device.','error');
-    button.disabled=false;
-  }
-});
-
-$('continueBtn').addEventListener('click',()=>{
-  location.href='dashboard.html';
 });
 </script>
 </body>
