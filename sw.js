@@ -29,30 +29,25 @@ self.addEventListener('push', event => {
     self.registration.scope
   ).href;
 
+  // Resolve destination relative to the website root
   const target = new URL(
     data.url || 'notifications.html',
     self.registration.scope
   ).href;
 
   const options = {
-    body: data.body,
-    icon: icon,
+    body: data.body || 'You have a new update.',
+    icon,
     badge: icon,
-
-    tag: data.tag || 'webwinkel-notification',
+    tag: data.tag || 'webwinkel-' + Date.now(),
     renotify: true,
-
     silent: false,
     vibrate: [200, 100, 200, 100, 300],
-
     requireInteraction: true,
-
     timestamp: Date.now(),
-
     data: {
       url: target
     },
-
     actions: [
       {
         action: 'open',
@@ -78,24 +73,29 @@ self.addEventListener('notificationclick', event => {
     self.registration.scope;
 
   event.waitUntil(
-    clients.matchAll({
+    self.clients.matchAll({
       type: 'window',
       includeUncontrolled: true
-    }).then(windowClients => {
+    }).then(async windowClients => {
 
+      // Prefer an existing WebWinkel tab
       for (const client of windowClients) {
-        if ('focus' in client) {
-          client.navigate(target);
+        if (
+          new URL(client.url).origin ===
+          new URL(self.registration.scope).origin
+        ) {
+          await client.navigate(target);
           return client.focus();
         }
       }
 
-      return clients.openWindow(target);
+      // Otherwise open a new tab
+      return self.clients.openWindow(target);
     })
   );
 });
 
-// Notification action clicked
+// Notification dismissed
 self.addEventListener('notificationclose', event => {
-  // Notification dismissed.
+  // No action required
 });
