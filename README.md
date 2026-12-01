@@ -1,1 +1,0 @@
-# WebWinkel-platform
