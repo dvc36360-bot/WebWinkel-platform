@@ -7,7 +7,7 @@ async function init(){const {data:{user:u}}=await db.auth.getUser();if(!u){locat
 window.addToCart=id=>{const p=products.find(x=>x.id===id);if(!p)return;const old=cart.find(x=>x.id===id);if(old)old.qty++;else cart.push({...p,qty:1});renderCart()};window.removeCart=id=>{cart=cart.filter(x=>x.id!==id);renderCart()};function renderCart(){$('cartCountTop').textContent=cart.reduce((a,x)=>a+x.qty,0);$('cartItems').innerHTML=cart.length?cart.map(x=>`<div class="cartline"><div><b>${esc(x.name)}</b><div class="muted">${x.qty} × ${money(x.price)}</div></div><div><b>${money(x.price*x.qty)}</b><br><button onclick="removeCart('${esc(x.id)}')">Remove</button></div></div>`).join(''):'<div class="empty">Your cart is empty.</div>';$('cartTotal').textContent=money(cart.reduce((a,x)=>a+x.price*x.qty,0));$('orderBtn').disabled=!cart.length}
 $('orderBtn').onclick=async()=>{if(!cart.length||!user)return;const phone=$('phone').value.trim();if(!phone){$('message').innerHTML='<div class="msg">Please enter your contact number.</div>';return}const btn=$('orderBtn');btn.disabled=true;btn.textContent='Submitting order…';$('message').innerHTML='';let completed=[];try{for(const p of cart){const {data,error}=await db.rpc('create_customer_order',{p_product_id:p.id,p_customer_name:user.user_metadata?.full_name||user.email,p_customer_email:user.email,p_customer_phone:phone,p_customer_notes:$('notes').value.trim()||null});if(error)throw error;if(!data||!data.length)throw new Error('An order could not be confirmed.');completed.push({name:p.name,number:data[0].order_number});try {
   const { data: emailData, error: emailError } =
-    await db.functions.invoke('send-order-email', {
+    await db.functions.invoke('send-order-email-', {
       body: { order_id: data[0].order_id }
     });
 
@@ -17,21 +17,19 @@ $('orderBtn').onclick=async()=>{if(!cart.length||!user)return;const phone=$('pho
       const responseBody = await emailError.context?.json();
       if (responseBody?.error) {
         detail = responseBody.error;
-        if (responseBody.details) {
-          detail += ' — ' + JSON.stringify(responseBody.details);
-        }
+        if (responseBody.details) detail += ' — ' + JSON.stringify(responseBody.details);
       }
     } catch (_) {}
-    console.error('send-order-email failed:', emailError, detail);
+    console.error('send-order-email- failed:', emailError, detail);
     completed[completed.length - 1].emailError = detail;
   } else if (emailData?.error) {
-    console.error('send-order-email returned an error:', emailData);
+    console.error('send-order-email- returned an error:', emailData);
     completed[completed.length - 1].emailError = emailData.error;
   } else {
-    console.log('send-order-email result:', emailData);
+    console.log('send-order-email- result:', emailData);
   }
 } catch (emailError) {
-  console.error('send-order-email exception:', emailError);
+  console.error('send-order-email- exception:', emailError);
   completed[completed.length - 1].emailError =
     emailError?.message || 'Unknown email error';
 }}cart=[];renderCart();const emailIssues = completed.filter(x => x.emailError);
