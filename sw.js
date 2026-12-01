@@ -7,7 +7,6 @@ self.addEventListener('activate', event => {
   event.waitUntil(self.clients.claim());
 });
 
-// Receive push notifications
 self.addEventListener('push', event => {
   let data = {
     title: 'WebWinkel',
@@ -29,7 +28,6 @@ self.addEventListener('push', event => {
     self.registration.scope
   ).href;
 
-  // Resolve destination relative to the website root
   const target = new URL(
     data.url || 'notifications.html',
     self.registration.scope
@@ -39,15 +37,22 @@ self.addEventListener('push', event => {
     body: data.body || 'You have a new update.',
     icon,
     badge: icon,
+
+    // Use a stable tag supplied for the event
     tag: data.tag || 'webwinkel-' + Date.now(),
-    renotify: true,
-    silent: false,
-    vibrate: [200, 100, 200, 100, 300],
-    requireInteraction: true,
+
+    // Do not repeatedly alert when replacing a notification
+    renotify: false,
+
+    // Allow normal notification dismissal
+    requireInteraction: false,
+
     timestamp: Date.now(),
+
     data: {
       url: target
     },
+
     actions: [
       {
         action: 'open',
@@ -64,7 +69,6 @@ self.addEventListener('push', event => {
   );
 });
 
-// Notification clicked
 self.addEventListener('notificationclick', event => {
   event.notification.close();
 
@@ -77,8 +81,6 @@ self.addEventListener('notificationclick', event => {
       type: 'window',
       includeUncontrolled: true
     }).then(async windowClients => {
-
-      // Prefer an existing WebWinkel tab
       for (const client of windowClients) {
         if (
           new URL(client.url).origin ===
@@ -89,13 +91,9 @@ self.addEventListener('notificationclick', event => {
         }
       }
 
-      // Otherwise open a new tab
       return self.clients.openWindow(target);
     })
   );
 });
 
-// Notification dismissed
-self.addEventListener('notificationclose', event => {
-  // No action required
-});
+self.addEventListener('notificationclose', () => {});
