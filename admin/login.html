@@ -1,0 +1,143 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F5EF">
+<link rel="manifest" href="../manifest.json">
+<title>Admin Login | WebWinkel</title>
+<style>
+:root{--bg:#08090b;--panel:#121418;--text:#f5f5f2;--muted:#a4a8b0;--gold:#d6ad58;--line:#292d34}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Arial,sans-serif}
+.wrap{width:min(700px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);padding:17px 0}
+.brand{font-size:23px;font-weight:900;color:white;text-decoration:none}
+.brand span{color:var(--gold)}
+main{padding:55px 0}
+h1{font-size:42px;margin:8px 0 20px}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:bold;letter-spacing:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+.field{margin:15px 0}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+input{width:100%;padding:13px;background:#08090b;color:white;border:1px solid var(--line);border-radius:9px;font:inherit}
+button{padding:12px 18px;border:0;border-radius:9px;background:var(--gold);color:#111;font-weight:bold;cursor:pointer;margin:7px 5px 7px 0}
+button:disabled{opacity:.5}
+.notice{padding:12px;margin:13px 0;border-radius:9px;background:#1b1e23;border:1px solid var(--line);overflow-wrap:anywhere}
+.error{color:#ffb4b4;border-color:#713b3b}
+.hidden{display:none!important}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet"><style id="webwinkel-olive-editorial">/* WebWinkel unified olive editorial theme */
+:root{--bg:#F7F5EF!important;--paper:#F7F5EF;--panel:#FFFEFB!important;--panel2:#EAE6DC!important;--text:#30312D!important;--ink:#30312D;--muted:#77786F!important;--gold:#626C52!important;--olive:#626C52;--sage:#89927B;--taupe:#B6AA98;--line:#DDD8CC!important;--danger:#B85C50;--green:#626C52;--white:#FFFEFB;color-scheme:light}
+*{box-sizing:border-box}
+html{background:#F7F5EF!important;color-scheme:light}
+body{background:#F7F5EF!important;color:#30312D!important;font-family:'DM Sans','Inter',Arial,sans-serif!important}
+h1,h2,h3,h4,.hero-title,.page-title{font-family:'Fraunces',Georgia,serif!important;color:#30312D!important;letter-spacing:-.035em}
+p,small,label,td,th,span,div{ text-wrap:pretty }
+a{color:#626C52}
+button,.btn,[type=submit]{background:#626C52!important;color:#FFFEFB!important;border:1px solid #626C52!important;border-radius:999px!important;box-shadow:none!important}
+button:hover,.btn:hover,[type=submit]:hover{background:#4F5942!important}
+input,select,textarea{background:#FFFEFB!important;color:#30312D!important;border:1px solid #D5D0C4!important;border-radius:12px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #89927B!important;outline-offset:1px}
+.card,.panel,.box,.stat,.item,.notification,.table-wrap,.form-card,.content-card{background:#FFFEFB!important;border-color:#DDD8CC!important;color:#30312D!important;box-shadow:0 8px 28px rgba(48,49,45,.055)!important;border-radius:18px!important}
+header,.nav,.navbar,nav,aside{background:rgba(247,245,239,.96)!important;color:#30312D!important;border-color:#DDD8CC!important;backdrop-filter:blur(12px)}
+header a,.nav a,.navbar a,nav a,.brand{color:#30312D!important}
+.brand{display:inline-flex!important;align-items:center!important;gap:10px!important;max-width:100%!important;white-space:nowrap!important;line-height:1.15!important;overflow:visible!important}
+.brand img,header img,.logo{width:auto!important;height:auto!important;max-width:min(52px,14vw)!important;max-height:48px!important;object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle!important}
+header h1,header .brand,nav .brand{margin:0!important}
+footer{color:#77786F!important;border-color:#DDD8CC!important}
+table{color:#30312D!important;border-color:#DDD8CC!important}th{background:#EAE6DC!important;color:#30312D!important}td{border-color:#E8E3D9!important}
+.badge,.tag,.pill{background:#EAE6DC!important;color:#626C52!important;border-color:#D5D0C4!important}
+hr{border:0;border-top:1px solid #DDD8CC!important}
+@media(max-width:600px){header,.nav,.navbar{padding-left:4vw!important;padding-right:4vw!important}.brand{gap:7px!important;font-size:clamp(17px,4.8vw,22px)!important}.brand img,header img,.logo{max-width:42px!important;max-height:40px!important}h1{font-size:clamp(1.8rem,8vw,2.8rem)!important}}
+</style></head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="../index.html">Web<span>Winkel</span></a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="eyebrow">SECURE ACCESS</div>
+  <h1>Admin Login</h1>
+
+  <section class="card">
+    <form id="loginForm">
+      <div class="field">
+        <label>Email</label>
+        <input id="email" type="email" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" required autocomplete="current-password">
+      </div>
+      <button id="loginBtn" type="submit">Sign In</button>
+    </form>
+
+    <div id="msg"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© <span id="year"></span> WebWinkel. Built in South Africa.</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://xwosloizolfwaihmumbl.supabase.co';
+const SUPABASE_KEY='sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
+
+const db=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $=id=>document.getElementById(id);
+
+$('year').textContent=new Date().getFullYear();
+
+function showMessage(message,type=''){
+  $('msg').innerHTML='';
+  const box=document.createElement('div');
+  box.className='notice '+type;
+  box.textContent=message;
+  $('msg').appendChild(box);
+}
+
+$('loginForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+
+  const button=$('loginBtn');
+  button.disabled=true;
+  showMessage('Signing in...');
+
+  try{
+    const {error}=await db.auth.signInWithPassword({
+      email:$('email').value.trim(),
+      password:$('password').value
+    });
+
+    if(error) throw error;
+
+    const {data:allowed,error:checkError}=await db.rpc('is_admin');
+
+    if(checkError) throw checkError;
+
+    if(allowed!==true){
+      await db.auth.signOut();
+      throw new Error('This account does not have admin access.');
+    }
+
+    sessionStorage.removeItem('ww_admin_splash');location.href='dashboard.html';
+
+  }catch(error){
+    showMessage(error.message||'Login failed.','error');
+    button.disabled=false;
+  }
+});
+</script>
+</body>
+</html>

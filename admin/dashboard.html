@@ -1,0 +1,376 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F5EF">
+<link rel="manifest" href="../manifest.json">
+<title>Dashboard | WebWinkel</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{--bg:#08090b;--panel:#121418;--panel2:#191c21;--text:#f5f5f2;--muted:#a4a8b0;--gold:#d6ad58;--line:#292d34;--danger:#e36b6b;--green:#65c99a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+button,.btn{border:0;border-radius:10px;padding:12px 18px;background:var(--gold);color:#111;font-weight:750;cursor:pointer;display:inline-block}
+button.secondary,.btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.wrap{width:min(1120px,92%);margin:auto}
+.nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:#08090bee;backdrop-filter:blur(14px);z-index:5}
+.navin{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0}
+.brand{font-size:23px;font-weight:900;letter-spacing:-1px}
+.brand span{color:var(--gold)}
+.links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.links a{color:var(--muted);font-size:14px}
+.links a:hover,.links a.active{color:var(--gold)}
+.section{padding:48px 0}
+.section h2{font-size:32px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:17px}
+.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:23px}
+.price{font-size:32px;font-weight:900;color:var(--gold);margin:10px 0}
+.muted{color:var(--muted)}
+.eyebrow{color:var(--gold);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+.notice{padding:12px 14px;border-radius:10px;background:#1b1e23;border:1px solid var(--line);margin:12px 0}
+.notice.error{border-color:#713b3b;color:#ffb4b4}
+.notice.ok{border-color:#315d49;color:#a8efca}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--gold);font-size:12px;text-transform:uppercase}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);margin-top:60px;font-size:13px}
+.small{font-size:12px;color:var(--muted)}
+.notification-card{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap}
+.notification-copy{flex:1;min-width:220px}
+.notification-copy h2{margin:0 0 8px}
+.status{display:inline-block;border-radius:30px;padding:4px 10px;background:#242932;color:#ddd;font-size:12px}
+@media(max-width:700px){
+.navin{align-items:flex-start;flex-direction:column}
+.links{gap:13px}
+.section{padding:34px 0}
+.notification-card{align-items:flex-start}
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet"><style id="webwinkel-olive-editorial">/* WebWinkel unified olive editorial theme */
+:root{--bg:#F7F5EF!important;--paper:#F7F5EF;--panel:#FFFEFB!important;--panel2:#EAE6DC!important;--text:#30312D!important;--ink:#30312D;--muted:#77786F!important;--gold:#626C52!important;--olive:#626C52;--sage:#89927B;--taupe:#B6AA98;--line:#DDD8CC!important;--danger:#B85C50;--green:#626C52;--white:#FFFEFB;color-scheme:light}
+*{box-sizing:border-box}
+html{background:#F7F5EF!important;color-scheme:light}
+body{background:#F7F5EF!important;color:#30312D!important;font-family:'DM Sans','Inter',Arial,sans-serif!important}
+h1,h2,h3,h4,.hero-title,.page-title{font-family:'Fraunces',Georgia,serif!important;color:#30312D!important;letter-spacing:-.035em}
+p,small,label,td,th,span,div{ text-wrap:pretty }
+a{color:#626C52}
+button,.btn,[type=submit]{background:#626C52!important;color:#FFFEFB!important;border:1px solid #626C52!important;border-radius:999px!important;box-shadow:none!important}
+button:hover,.btn:hover,[type=submit]:hover{background:#4F5942!important}
+input,select,textarea{background:#FFFEFB!important;color:#30312D!important;border:1px solid #D5D0C4!important;border-radius:12px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #89927B!important;outline-offset:1px}
+.card,.panel,.box,.stat,.item,.notification,.table-wrap,.form-card,.content-card{background:#FFFEFB!important;border-color:#DDD8CC!important;color:#30312D!important;box-shadow:0 8px 28px rgba(48,49,45,.055)!important;border-radius:18px!important}
+header,.nav,.navbar,nav,aside{background:rgba(247,245,239,.96)!important;color:#30312D!important;border-color:#DDD8CC!important;backdrop-filter:blur(12px)}
+header a,.nav a,.navbar a,nav a,.brand{color:#30312D!important}
+.brand{display:inline-flex!important;align-items:center!important;gap:10px!important;max-width:100%!important;white-space:nowrap!important;line-height:1.15!important;overflow:visible!important}
+.brand img,header img,.logo{width:auto!important;height:auto!important;max-width:min(52px,14vw)!important;max-height:48px!important;object-fit:contain!important;flex:0 0 auto!important;vertical-align:middle!important}
+header h1,header .brand,nav .brand{margin:0!important}
+footer{color:#77786F!important;border-color:#DDD8CC!important}
+table{color:#30312D!important;border-color:#DDD8CC!important}th{background:#EAE6DC!important;color:#30312D!important}td{border-color:#E8E3D9!important}
+.badge,.tag,.pill{background:#EAE6DC!important;color:#626C52!important;border-color:#D5D0C4!important}
+hr{border:0;border-top:1px solid #DDD8CC!important}
+@media(max-width:600px){header,.nav,.navbar{padding-left:4vw!important;padding-right:4vw!important}.brand{gap:7px!important;font-size:clamp(17px,4.8vw,22px)!important}.brand img,header img,.logo{max-width:42px!important;max-height:40px!important}h1{font-size:clamp(1.8rem,8vw,2.8rem)!important}}
+</style><style id="admin-hamburger-style">.menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;background:transparent!important;color:var(--ink,#30312D)!important;border:1px solid var(--line,#DDD8CC)!important;border-radius:12px!important;font-size:22px;padding:7px 12px!important}.admin-page-label{font:22px 'Fraunces',Georgia,serif;color:var(--ink,#30312D)}.navin{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:16px!important;flex-wrap:wrap}.links{display:none!important;flex-basis:100%;padding:12px 0 16px;gap:15px!important;flex-direction:column!important;align-items:flex-start!important}.links.open{display:flex!important}.links a{color:var(--ink,#30312D)!important}</style><script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("adminMenuToggle"),n=document.getElementById("adminLinks");b?.addEventListener("click",()=>n.classList.toggle("open"));});</script></head>
+
+<body>
+<header class="nav"><div class="wrap navin"><button class="menu-toggle" id="adminMenuToggle" aria-label="Open admin menu">☰</button><strong class="admin-page-label">Dashboard</strong><nav class="links" id="adminLinks"><a href="dashboard.html">Dashboard</a><a href="products.html">Packages</a><a href="orders.html">Orders</a><a href="notifications.html">Notifications</a><a href="web-management.html">Website Management</a><a href="proof-of-payments.html">Proof of Payments</a><a href="login.html" id="logoutLink">Sign out</a></nav></div></header>
+
+<main class="wrap">
+
+<section class="section">
+<div class="eyebrow">Overview</div>
+<h1>Dashboard</h1>
+<p class="muted">Your WebWinkel business at a glance.</p>
+
+<div id="stats" class="grid">
+<div class="card">Loading dashboard...</div>
+</div>
+
+<div class="section">
+<div class="card notification-card">
+<div class="notification-copy">
+<div class="eyebrow">WebWinkel App</div>
+<h2>App Notifications</h2>
+<p class="muted">Enable push notifications to receive important WebWinkel updates on this device, including new orders and payment reminders.</p>
+<div id="pushStatus" class="status">Checking notification support...</div>
+<div id="pushMessage" aria-live="polite"></div>
+</div>
+<div>
+<button id="enablePushBtn" disabled>Enable App Notifications</button>
+</div>
+</div>
+</div>
+
+<div class="section">
+<h2>Recent Orders</h2>
+<div id="recent" class="tablewrap"></div>
+</div>
+</section>
+
+</main>
+<div id="adminSplash" style="position:fixed;inset:0;z-index:10000;background:#F7F5EF;display:none;place-items:center"><img src="../client/webwinkel-logo.jpg" alt="WebWinkel" style="width:min(180px,45vw);height:auto;object-fit:contain"></div>
+<footer>
+<div class="wrap">© <span id="year"></span> WebWinkel. Built in South Africa.</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL='https://xwosloizolfwaihmumbl.supabase.co';
+const SUPABASE_KEY='sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
+
+const VAPID_PUBLIC_KEY='BEU3ep8dwajMlBvqlZCb2O8Ppw1rINO23zgUlRGm2vtw1Ir97U-XVZJZ0aixq-Pl7wqnWDLu_H3qMgmGiAtWK2M';
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+document.getElementById('year').textContent=new Date().getFullYear();
+
+let adminSession=null;
+
+function esc(v){
+return String(v??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+async function requireAdmin(){
+const {data:{session}}=await db.auth.getSession();
+
+if(!session){
+location.href='login.html';
+return false;
+}
+
+const {data,error}=await db.rpc('is_admin');
+
+if(error||data!==true){
+await db.auth.signOut();
+location.href='login.html';
+return false;
+}
+
+adminSession=session;
+if(!sessionStorage.getItem('ww_admin_splash')){document.getElementById('adminSplash').style.display='grid';sessionStorage.setItem('ww_admin_splash','1');setTimeout(()=>document.getElementById('adminSplash').style.display='none',1500);}
+return true;
+}
+
+document.getElementById('logoutLink').addEventListener('click',async e=>{
+e.preventDefault();
+await db.auth.signOut();
+location.href='login.html';
+});
+
+function setPushStatus(text){
+document.getElementById('pushStatus').textContent=text;
+}
+
+function pushMessage(text,type=''){
+const el=document.getElementById('pushMessage');
+el.className='notice '+type;
+el.textContent=text;
+}
+
+function urlBase64ToUint8Array(base64String){
+const padding='='.repeat((4-base64String.length%4)%4);
+const base64=(base64String+padding)
+.replace(/-/g,'+')
+.replace(/_/g,'/');
+
+const rawData=window.atob(base64);
+return Uint8Array.from([...rawData].map(char=>char.charCodeAt(0)));
+}
+
+async function savePushSubscription(subscription){
+const json=subscription.toJSON();
+
+if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth){
+throw new Error('The browser returned an incomplete push subscription.');
+}
+
+const record={
+user_type:'admin',
+admin_user_id:adminSession.user.id,
+endpoint:json.endpoint,
+p256dh:json.keys.p256dh,
+auth:json.keys.auth
+};
+
+// Update an existing device subscription, or insert a new one.
+const {data:existing,error:findError}=await db
+.from('push_subscriptions')
+.select('id')
+.eq('endpoint',json.endpoint)
+.maybeSingle();
+
+if(findError) throw findError;
+
+if(existing){
+const {error}=await db
+.from('push_subscriptions')
+.update(record)
+.eq('id',existing.id);
+
+if(error) throw error;
+}else{
+const {error}=await db
+.from('push_subscriptions')
+.insert(record);
+
+if(error) throw error;
+}
+}
+
+async function enablePush(){
+const button=document.getElementById('enablePushBtn');
+button.disabled=true;
+button.textContent='Setting up...';
+
+try{
+if(!('serviceWorker' in navigator)){
+throw new Error('This browser does not support service workers.');
+}
+
+if(!('PushManager' in window)){
+throw new Error('Push notifications are not supported in this browser.');
+}
+
+if(!('Notification' in window)){
+throw new Error('This browser does not support notifications.');
+}
+
+if(!window.isSecureContext){
+throw new Error('Notifications require a secure HTTPS connection.');
+}
+
+let permission=Notification.permission;
+
+if(permission!=='granted'){
+permission=await Notification.requestPermission();
+}
+
+if(permission!=='granted'){
+throw new Error('Notification permission was not granted. Check this app’s notification permissions in Android settings.');
+}
+
+setPushStatus('Registering this device...');
+
+const registration=await navigator.serviceWorker.register('../sw.js',{
+scope:'../'
+});
+
+await navigator.serviceWorker.ready;
+
+let subscription=await registration.pushManager.getSubscription();
+
+if(!subscription){
+subscription=await registration.pushManager.subscribe({
+userVisibleOnly:true,
+applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+});
+}
+
+await savePushSubscription(subscription);
+
+setPushStatus('Notifications enabled on this device');
+pushMessage('Your device is registered for WebWinkel push notifications. We will now test delivery.','ok');
+
+button.textContent='Notifications Enabled';
+
+}catch(error){
+console.error('Push setup error:',error);
+setPushStatus('Setup not completed');
+pushMessage(error.message||'Could not enable notifications.','error');
+button.disabled=false;
+button.textContent='Try Again';
+}
+}
+
+document.getElementById('enablePushBtn').addEventListener('click',enablePush);
+
+function checkPushSupport(){
+const button=document.getElementById('enablePushBtn');
+
+if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+setPushStatus('Not supported in this browser');
+pushMessage('This browser does not support the required push notification features.','error');
+return;
+}
+
+if(Notification.permission==='denied'){
+setPushStatus('Notifications blocked');
+pushMessage('Notifications are blocked for this app. Allow them in Android app or browser settings before trying again.','error');
+button.disabled=false;
+button.textContent='Check Again';
+return;
+}
+
+setPushStatus(Notification.permission==='granted'
+?'Permission already granted'
+:'Permission needed');
+
+button.disabled=false;
+}
+
+async function loadDashboard(){
+const tables=['products','orders','websites','subscriptions'];
+
+const results=await Promise.all(
+tables.map(t=>db.from(t).select('id',{count:'exact',head:true}))
+);
+
+document.getElementById('stats').innerHTML=tables.map((t,i)=>
+`<div class="card">
+<div class="muted">${t[0].toUpperCase()+t.slice(1)}</div>
+<div class="price">${results[i].count??'—'}</div>
+</div>`
+).join('');
+
+const {data,error}=await db
+.from('orders')
+.select('order_number,customer_name,package_name,status,payment_status,created_at')
+.order('created_at',{ascending:false})
+.limit(8);
+
+document.getElementById('recent').innerHTML=error
+?'<div class="notice error">Could not load recent orders.</div>'
+:`<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Customer</th>
+<th>Package</th>
+<th>Status</th>
+<th>Payment</th>
+</tr>
+</thead>
+<tbody>
+${(data||[]).map(o=>`
+<tr>
+<td>${esc(o.order_number)}</td>
+<td>${esc(o.customer_name)}</td>
+<td>${esc(o.package_name)}</td>
+<td>${esc(o.status)}</td>
+<td>${esc(o.payment_status)}</td>
+</tr>`).join('')}
+</tbody>
+</table>`;
+}
+
+(async()=>{
+if(!await requireAdmin())return;
+await loadDashboard();
+checkPushSupport();
+})();
+</script>
+
+</body>
+</html>
