@@ -5,6 +5,43 @@ const db=window.supabase.createClient('https://xwosloizolfwaihmumbl.supabase.co'
 $('menuBtn').onclick=()=>$('drawer').classList.toggle('open');$('signout').onclick=async e=>{e.preventDefault();await db.auth.signOut();location.href='login.html'};
 async function init(){const {data:{user:u}}=await db.auth.getUser();if(!u){location.href='login.html';return}user=u;$('phone').value=u.user_metadata?.phone||'';const {data,error}=await db.from('products').select('id,name,description,price,currency,features,image_url').eq('is_active',true).order('sort_order');if(error){$('products').textContent='Could not load packages: '+error.message;return}products=data||[];$('products').innerHTML=products.length?products.map(p=>`<article class="card product">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:''}<h2>${esc(p.name)}</h2><p class="muted">${esc(p.description||'')}</p><div class="price">${money(p.price)}</div>${Array.isArray(p.features)&&p.features.length?`<ul class="features">${p.features.map(f=>`<li>${esc(typeof f==='string'?f:f.name||f.title||'')}</li>`).join('')}</ul>`:''}<button class="btn" onclick="addToCart('${esc(p.id)}')">Add to Cart</button></article>`).join(''):'<div class="empty">No packages are available right now.</div>';}
 window.addToCart=id=>{const p=products.find(x=>x.id===id);if(!p)return;const old=cart.find(x=>x.id===id);if(old)old.qty++;else cart.push({...p,qty:1});renderCart()};window.removeCart=id=>{cart=cart.filter(x=>x.id!==id);renderCart()};function renderCart(){$('cartCountTop').textContent=cart.reduce((a,x)=>a+x.qty,0);$('cartItems').innerHTML=cart.length?cart.map(x=>`<div class="cartline"><div><b>${esc(x.name)}</b><div class="muted">${x.qty} × ${money(x.price)}</div></div><div><b>${money(x.price*x.qty)}</b><br><button onclick="removeCart('${esc(x.id)}')">Remove</button></div></div>`).join(''):'<div class="empty">Your cart is empty.</div>';$('cartTotal').textContent=money(cart.reduce((a,x)=>a+x.price*x.qty,0));$('orderBtn').disabled=!cart.length}
-$('orderBtn').onclick=async()=>{if(!cart.length||!user)return;const phone=$('phone').value.trim();if(!phone){$('message').innerHTML='<div class="msg">Please enter your contact number.</div>';return}const btn=$('orderBtn');btn.disabled=true;btn.textContent='Submitting order…';$('message').innerHTML='';let completed=[];try{for(const p of cart){const {data,error}=await db.rpc('create_customer_order',{p_product_id:p.id,p_customer_name:user.user_metadata?.full_name||user.email,p_customer_email:user.email,p_customer_phone:phone,p_customer_notes:$('notes').value.trim()||null});if(error)throw error;if(!data||!data.length)throw new Error('An order could not be confirmed.');completed.push({name:p.name,number:data[0].order_number});try{const {error:emailError}=await db.functions.invoke('send-order-email',{body:{order_id:data[0].order_id}});if(emailError)console.warn('Order was created, but the admin email could not be sent:',emailError.message)}catch(emailError){console.warn('Order was created, but the admin email could not be sent:',emailError)}}cart=[];renderCart();$('message').innerHTML='<div class="msg">Your order has been submitted successfully. You can follow it in your client dashboard.</div>';setTimeout(()=>location.href='portal.html',1800)}catch(e){$('message').innerHTML=`<div class="msg">${esc(e.message)}${completed.length?`<br>Already submitted: ${completed.map(x=>esc(x.name)).join(', ')}. Please check your Orders before trying again.`:''}</div>`}finally{btn.disabled=!cart.length;btn.textContent='Order Now'}};
+$('orderBtn').onclick=async()=>{if(!cart.length||!user)return;const phone=$('phone').value.trim();if(!phone){$('message').innerHTML='<div class="msg">Please enter your contact number.</div>';return}const btn=$('orderBtn');btn.disabled=true;btn.textContent='Submitting order…';$('message').innerHTML='';let completed=[];try{for(const p of cart){const {data,error}=await db.rpc('create_customer_order',{p_product_id:p.id,p_customer_name:user.user_metadata?.full_name||user.email,p_customer_email:user.email,p_customer_phone:phone,p_customer_notes:$('notes').value.trim()||null});if(error)throw error;if(!data||!data.length)throw new Error('An order could not be confirmed.');completed.push({name:p.name,number:data[0].order_number});try {
+  const { data: emailData, error: emailError } =
+    await db.functions.invoke('send-order-email', {
+      body: { order_id: data[0].order_id }
+    });
+
+  if (emailError) {
+    let detail = emailError.message || 'Unknown email error';
+    try {
+      const responseBody = await emailError.context?.json();
+      if (responseBody?.error) {
+        detail = responseBody.error;
+        if (responseBody.details) {
+          detail += ' — ' + JSON.stringify(responseBody.details);
+        }
+      }
+    } catch (_) {}
+    console.error('send-order-email failed:', emailError, detail);
+    completed[completed.length - 1].emailError = detail;
+  } else if (emailData?.error) {
+    console.error('send-order-email returned an error:', emailData);
+    completed[completed.length - 1].emailError = emailData.error;
+  } else {
+    console.log('send-order-email result:', emailData);
+  }
+} catch (emailError) {
+  console.error('send-order-email exception:', emailError);
+  completed[completed.length - 1].emailError =
+    emailError?.message || 'Unknown email error';
+}}cart=[];renderCart();const emailIssues = completed.filter(x => x.emailError);
+$('message').innerHTML = '<div class="msg">Your order has been submitted successfully. You can follow it in your client dashboard.' +
+  (emailIssues.length
+    ? '<br><br><strong>Admin email could not be sent:</strong><br>' +
+      emailIssues.map(x => esc(x.number) + ': ' + esc(x.emailError)).join('<br>') +
+      '<br><br>Your order is still saved. Please do not submit it again.'
+    : '<br><br>The admin email was accepted successfully.') +
+  '</div>';
+if (!emailIssues.length) setTimeout(() => location.href = 'portal.html', 1800);}catch(e){$('message').innerHTML=`<div class="msg">${esc(e.message)}${completed.length?`<br>Already submitted: ${completed.map(x=>esc(x.name)).join(', ')}. Please check your Orders before trying again.`:''}</div>`}finally{btn.disabled=!cart.length;btn.textContent='Order Now'}};
 init();
 </script></body></html>
