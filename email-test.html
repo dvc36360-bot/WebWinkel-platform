@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F5EF">
+<title>Email Test | WebWinkel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F5EF;--paper:#FFFEFB;--ink:#30312D;--muted:#77786F;--olive:#626C52;--line:#DDD8CC;--danger:#B85C50}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'DM Sans',Arial,sans-serif}
+.wrap{width:min(760px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:rgba(247,245,239,.96)}
+.navin{display:flex;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+.brand{font-weight:800;font-size:21px;color:var(--ink);text-decoration:none}
+.brand span{color:var(--olive)}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:13px}
+main{padding:42px 0 70px}
+.eyebrow{color:var(--olive);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1,h2{font-family:Fraunces,Georgia,serif;letter-spacing:-.035em}
+h1{font-size:clamp(32px,7vw,46px);margin:8px 0}
+.muted{color:var(--muted)}
+.card{margin-top:24px;padding:24px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px rgba(48,49,45,.055)}
+label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}
+input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font:inherit}
+button{margin-top:18px;padding:12px 20px;border:1px solid var(--olive);border-radius:999px;background:var(--olive);color:white;font-weight:700;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.notice{margin-top:16px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#F0EEE7;overflow-wrap:anywhere}
+.notice.error{border-color:#D8B5AE;background:#FBF0ED;color:#8E3F35}
+.notice.ok{border-color:#B8C4AC;background:#F0F3EC;color:#46543C}
+.hidden{display:none}
+.small{font-size:12px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap navin">
+<a class="brand" href="../index.html">Web<span>Winkel</span></a>
+<nav aria-label="Admin navigation">
+<a href="dashboard.html">Dashboard</a>
+<a href="orders.html">Orders</a>
+<a href="notifications.html">Notifications</a>
+<a href="login.html" id="logoutLink">Sign out</a>
+</nav>
+</div></header>
+
+<main class="wrap">
+<div class="eyebrow">Admin tools</div>
+<h1>Email connection test</h1>
+<p class="muted">Send a test email to the email address connected to your signed-in admin account.</p>
+
+<section class="card">
+<div id="sessionState" class="notice">Checking your admin session…</div>
+<label for="recipient">Admin email address</label>
+<input id="recipient" type="email" autocomplete="email" readonly>
+<p class="small">For security, this test is limited to your own signed-in admin email address.</p>
+<button id="sendBtn" type="button" disabled>Send Test Email</button>
+<div id="result" class="hidden" role="status" aria-live="polite"></div>
+</section>
+</main>
+
+<footer><div class="wrap">© <span id="year"></span> WebWinkel. Built in South Africa.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://xwosloizolfwaihmumbl.supabase.co';
+const SUPABASE_KEY='sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+$('year').textContent=new Date().getFullYear();
+
+function show(el,message,type=''){
+  el.textContent=message;
+  el.className='notice'+(type?' '+type:'');
+}
+function showResult(message,type){
+  show($('result'),message,type);
+  $('result').classList.remove('hidden');
+}
+
+async function initialise(){
+  try{
+    const {data:{session},error:sessionError}=await db.auth.getSession();
+    if(sessionError) throw sessionError;
+    if(!session){
+      show($('sessionState'),'No active admin session. Please sign in first.','error');
+      return;
+    }
+
+    const {data:isAdmin,error:adminError}=await db.rpc('is_admin');
+    if(adminError) throw adminError;
+    if(isAdmin!==true){
+      show($('sessionState'),'This signed-in account does not have admin access.','error');
+      return;
+    }
+
+    if(!session.user.email) throw new Error('No email address is attached to this admin account.');
+    $('recipient').value=session.user.email;
+    show($('sessionState'),'Admin session verified. Ready to send a test email.','ok');
+    $('sendBtn').disabled=false;
+  }catch(error){
+    show($('sessionState'),error.message||'Could not verify your admin session.','error');
+  }
+}
+
+$('sendBtn').addEventListener('click',async()=>{
+  const button=$('sendBtn');
+  button.disabled=true;
+  button.textContent='Sending…';
+  $('result').classList.add('hidden');
+  try{
+    const {data:{session},error:sessionError}=await db.auth.getSession();
+    if(sessionError) throw sessionError;
+    if(!session) throw new Error('Your admin session has expired. Sign in again.');
+
+    const {data:isAdmin,error:adminError}=await db.rpc('is_admin');
+    if(adminError) throw adminError;
+    if(isAdmin!==true) throw new Error('Admin access could not be verified.');
+
+    const {data,error}=await db.functions.invoke('send-email',{
+      body:{to:session.user.email}
+    });
+    if(error){
+      let detail=error.message||'The email function returned an error.';
+      if(error.context && typeof error.context.json==='function'){
+        try{
+          const body=await error.context.json();
+          if(body?.error) detail=body.error;
+        }catch(_){}
+      }
+      throw new Error(detail);
+    }
+    if(data?.error) throw new Error(data.error);
+    showResult('Test request accepted. Check your admin inbox and the email_logs table.','ok');
+  }catch(error){
+    showResult(error.message||'The test email could not be sent.','error');
+  }finally{
+    button.disabled=false;
+    button.textContent='Send Test Email';
+  }
+});
+
+$('logoutLink').addEventListener('click',async event=>{
+  event.preventDefault();
+  await db.auth.signOut();
+  location.href='login.html';
+});
+
+initialise();
+</script>
+</body>
+</html>
