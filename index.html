@@ -1,0 +1,726 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F7F5EF">
+<title>WebWinkel | Websites for growing businesses</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ivory: #F7F5EF;
+  --paper: #FFFEFA;
+  --sage: #A5B39A;
+  --olive: #657653;
+  --olive-dark: #46563C;
+  --sand: #E8DFCE;
+  --text: #30352C;
+  --muted: #777C70;
+  --line: #E2DED3;
+  --white: #FFFFFF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--text);
+  font: 15px/1.7 'DM Sans', sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.wrap {
+  width: min(1160px, 91%);
+  margin: auto;
+}
+
+/* NAVIGATION */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(247,245,239,.94);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+
+.navin {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+.brand {
+  font-family: 'Playfair Display', serif;
+  font-weight: 800;
+  font-size: 27px;
+  letter-spacing: -.8px;
+  color: var(--text);
+}
+
+.brand span {
+  color: var(--olive);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.links a {
+  color: #656B5E;
+  font-size: 13px;
+  font-weight: 600;
+  transition: .2s;
+}
+
+.links a:hover {
+  color: var(--olive);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--olive);
+  color: var(--white) !important;
+  padding: 13px 22px;
+  border-radius: 7px;
+  font-weight: 700;
+  transition: .25s;
+  border: 1px solid var(--olive);
+}
+
+.cta:hover {
+  background: var(--olive-dark);
+  transform: translateY(-2px);
+}
+
+.menu {
+  display: none;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 9px 13px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* HERO */
+
+.hero {
+  padding: 85px 0 80px;
+  overflow: hidden;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 55px;
+  align-items: center;
+}
+
+.eyebrow {
+  color: var(--olive);
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font: clamp(45px, 6vw, 76px)/1.08 'Playfair Display', Georgia, serif;
+  letter-spacing: -2px;
+  margin: 19px 0;
+  color: var(--text);
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 17px;
+  max-width: 540px;
+}
+
+.actions {
+  display: flex;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.outline {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #A9AF9E;
+  color: var(--olive-dark);
+  padding: 12px 20px;
+  border-radius: 7px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.outline:hover {
+  background: var(--sand);
+}
+
+.hero-visual {
+  position: relative;
+  min-height: 440px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--sand);
+  box-shadow: 18px 18px 0 var(--sage);
+}
+
+.hero-visual > img {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  filter: saturate(.75);
+}
+
+.photo-caption {
+  position: absolute;
+  left: 22px;
+  bottom: 20px;
+  color: white;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px #0008;
+}
+
+.device-card {
+  position: absolute;
+  right: 18px;
+  bottom: 22px;
+  width: 128px;
+  background: var(--paper);
+  border: 6px solid #30352C;
+  border-radius: 18px;
+  padding: 7px;
+  color: var(--text);
+  box-shadow: 0 12px 30px #0003;
+}
+
+.device-screen {
+  height: 190px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: linear-gradient(160deg,#F0EBDD,#B9C4AC);
+  padding: 10px 7px;
+}
+
+.device-screen b {
+  font: 700 10px 'DM Sans';
+  display: block;
+}
+
+.device-screen span {
+  display: block;
+  font-size: 7px;
+  margin-top: 7px;
+  color: #555C4D;
+}
+
+.device-screen i {
+  display: block;
+  height: 48px;
+  margin-top: 12px;
+  border-radius: 5px;
+  background: linear-gradient(135deg,#657653,#D5C7A9);
+}
+
+/* TRUST STRIP */
+
+.trust {
+  background: #EDE9DF;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 21px 0;
+  color: #65705C;
+}
+
+.trustin {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+
+/* SECTIONS */
+
+.section {
+  padding: 82px 0;
+}
+
+.section-head {
+  max-width: 680px;
+  margin-bottom: 34px;
+}
+
+.section h2 {
+  font: clamp(33px, 4vw, 49px)/1.15 'Playfair Display', Georgia, serif;
+  margin: 12px 0;
+  color: var(--text);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 19px;
+}
+
+.service {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 29px;
+  transition: .25s;
+}
+
+.service:hover {
+  transform: translateY(-5px);
+  border-color: var(--sage);
+  box-shadow: 0 15px 35px #30352C0D;
+}
+
+.service .num {
+  color: var(--olive);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.service h3 {
+  font: 600 22px 'Playfair Display', Georgia, serif;
+  margin: 15px 0 8px;
+}
+
+.service p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 14px;
+}
+
+/* PORTFOLIO PREVIEW */
+
+.portfolio-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.portfolio-photo {
+  min-height: 280px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  background: var(--sand);
+}
+
+.portfolio-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  object-fit: cover;
+  filter: saturate(.75);
+  transition: .5s;
+}
+
+.portfolio-photo:hover img {
+  transform: scale(1.04);
+}
+
+.portfolio-photo div {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: white;
+  text-shadow: 0 2px 10px #0008;
+}
+
+/* CALL TO ACTION */
+
+.band {
+  background: var(--sand);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  border: 1px solid #DDD3C0;
+}
+
+.band p {
+  margin: 7px 0 0;
+  color: #737568;
+}
+
+.band .cta {
+  flex-shrink: 0;
+}
+
+/* FOOTER */
+
+footer {
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  background: #F0EEE6;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+footer a:hover {
+  color: var(--olive);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:800px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .hero {
+    padding-top: 55px;
+  }
+
+  .hero-visual,
+  .hero-visual > img {
+    min-height: 330px;
+    height: 330px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .links {
+    display: none;
+    position: absolute;
+    top: 78px;
+    left: 0;
+    right: 0;
+    padding: 22px 5%;
+    background: var(--ivory);
+    flex-direction: column;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .links.open {
+    display: flex;
+  }
+
+  .menu {
+    display: block;
+  }
+
+  .navin {
+    min-height: 70px;
+  }
+}
+
+@media(max-width:520px) {
+  .hero h1 {
+    font-size: 43px;
+  }
+
+  .hero p {
+    font-size: 15px;
+  }
+
+  .grid,
+  .portfolio-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .section {
+    padding: 55px 0;
+  }
+
+  .hero-visual,
+  .hero-visual > img {
+    height: 285px;
+    min-height: 285px;
+  }
+
+  .device-card {
+    width: 105px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .device-screen {
+    height: 155px;
+  }
+
+  .band {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 27px;
+  }
+
+  .trustin {
+    font-size: 11px;
+  }
+
+  .foot {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="nav">
+  <div class="wrap navin">
+    <a class="brand" href="index.html">Web<span>Winkel</span></a>
+
+    <button class="menu" id="menu" aria-label="Open navigation">
+      ☰
+    </button>
+
+    <nav class="links" id="links">
+      <a href="index.html">Home</a>
+      <a href="pricing.html">Services & Pricing</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="my-website.html">My Website</a>
+      <a href="client/login.html">Client Login</a>
+      <a class="cta" href="pricing.html">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+
+    <div>
+      <div class="eyebrow">
+        Web design · Development · South Africa
+      </div>
+
+      <h1>Your business deserves a website that works.</h1>
+
+      <p>
+        Modern, responsive websites for businesses ready to build
+        a stronger online presence. From a clean one-page site to
+        a complete multi-page experience.
+      </p>
+
+      <div class="actions">
+        <a class="cta" href="pricing.html">Explore services</a>
+        <a class="outline" href="portfolio.html">View portfolio</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <img
+        src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1400&q=85"
+        alt="Laptop and web development workspace"
+      >
+
+      <div class="photo-caption">
+        Designed for every screen
+      </div>
+
+      <div class="device-card">
+        <div class="device-screen">
+          <b>WebWinkel</b>
+          <span>Websites made for your business.</span>
+          <i></i>
+          <span>Explore · Services · Contact</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="trust">
+  <div class="wrap trustin">
+    <span>Responsive on every device</span>
+    <span>Built around your business</span>
+    <span>Client project updates</span>
+    <span>South African business</span>
+  </div>
+</div>
+
+<section class="section">
+  <div class="wrap">
+
+    <div class="section-head">
+      <div class="eyebrow">How we help</div>
+
+      <h2>Everything starts with a good online experience.</h2>
+
+      <p class="muted">
+        A clear process, thoughtful design and practical features
+        that help your customers find and contact you.
+      </p>
+    </div>
+
+    <div class="grid">
+
+      <article class="service">
+        <div class="num">01 / DESIGN</div>
+        <h3>Professional website design</h3>
+        <p>
+          Modern layouts, clear content and a look that fits your brand.
+        </p>
+      </article>
+
+      <article class="service">
+        <div class="num">02 / DEVELOPMENT</div>
+        <h3>Responsive development</h3>
+        <p>
+          Pages that adapt to phones, tablets, laptops and desktop screens.
+        </p>
+      </article>
+
+      <article class="service">
+        <div class="num">03 / SUPPORT</div>
+        <h3>Client project portal</h3>
+        <p>
+          Follow your order, view updates and stay connected during your project.
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:15px">
+  <div class="wrap">
+
+    <div class="section-head">
+      <div class="eyebrow">Selected work</div>
+
+      <h2>Websites made for real business needs.</h2>
+
+      <p class="muted">
+        Explore selected website projects and demonstrations
+        in the WebWinkel portfolio.
+      </p>
+    </div>
+
+    <div class="portfolio-preview">
+
+      <a class="portfolio-photo" href="portfolio.html">
+        <img
+          src="https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=1000&q=80"
+          alt="Website design workspace"
+        >
+        <div>Website experiences ↗</div>
+      </a>
+
+      <a class="portfolio-photo" href="portfolio.html">
+        <img
+          src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=80"
+          alt="Creative technology team"
+        >
+        <div>Explore the portfolio ↗</div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:10px">
+  <div class="wrap">
+
+    <div class="band">
+
+      <div>
+        <div class="eyebrow">Start your project</div>
+
+        <h2 style="margin:5px 0">
+          Ready to take your business online?
+        </h2>
+
+        <p>Choose a package and tell us what you need.</p>
+      </div>
+
+      <a class="cta" href="pricing.html">View packages</a>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>
+      © <span id="year"></span> WebWinkel · South Africa
+    </span>
+
+    <span>
+      <a href="portfolio.html">Portfolio</a>
+      ·
+      <a href="client/login.html">Client portal</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+document.getElementById('year').textContent =
+  new Date().getFullYear();
+
+document.getElementById('menu').addEventListener('click', () => {
+  document.getElementById('links').classList.toggle('open');
+});
+</script>
+
+</body>
+</html>
