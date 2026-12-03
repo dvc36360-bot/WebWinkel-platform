@@ -1,0 +1,20 @@
+
+{
+  "id": "./",
+  "name": "WebWinkel Admin",
+  "short_name": "WW Admin",
+  "description": "WebWinkel Admin App",
+  "start_url": "./login.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5EF",
+  "theme_color": "#626C52",
+  "icons": [
+    {
+      "src": "./file_00000000052c82119120ac53bd6c1d39.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
