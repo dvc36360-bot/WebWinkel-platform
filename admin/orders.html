@@ -9,19 +9,20 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 
 <style>
 :root{
- --bg:#08090b;
- --panel:#121418;
- --panel2:#191c21;
- --text:#f5f5f2;
- --muted:#a4a8b0;
- --gold:#d6ad58;
- --line:#292d34;
- --danger:#e36b6b;
- --green:#65c99a
+ --bg:#F7F5EF;
+ --panel:#FFFEFB;
+ --panel2:#EAE6DC;
+ --text:#30312D;
+ --muted:#77786F;
+ --gold:#626C52;
+ --line:#DDD8CC;
+ --danger:#B85C50;
+ --green:#626C52;
+ --sage:#89927B;
 }
 
 *{box-sizing:border-box}
@@ -30,7 +31,7 @@ body{
  margin:0;
  background:var(--bg);
  color:var(--text);
- font:15px/1.6 Inter,Arial,sans-serif
+ font:15px/1.6 'DM Sans',Arial,sans-serif
 }
 
 a{color:inherit;text-decoration:none}
@@ -38,11 +39,11 @@ a{color:inherit;text-decoration:none}
 button,input,textarea,select{font:inherit}
 
 button{
- border:0;
- border-radius:10px;
+ border:1px solid var(--gold);
+ border-radius:999px;
  padding:11px 16px;
  background:var(--gold);
- color:#111;
+ color:white;
  font-weight:750;
  cursor:pointer
 }
@@ -54,9 +55,9 @@ button.secondary{
 }
 
 button.danger{
- background:#572626;
- color:#ffdada;
- border:1px solid #8c4141
+ background:#B85C50;
+ color:white;
+ border:1px solid #B85C50
 }
 
 button:disabled{opacity:.55;cursor:not-allowed}
@@ -67,7 +68,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
  border-bottom:1px solid var(--line);
  position:sticky;
  top:0;
- background:#08090bee;
+ background:rgba(247,245,239,.96);
  backdrop-filter:blur(14px);
  z-index:5
 }
@@ -75,8 +76,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .navin{
  display:flex;
  align-items:center;
- justify-content:space-between;
- gap:18px;
+ justify-content:flex-start;
+ gap:16px;
+ flex-wrap:wrap;
  padding:15px 0
 }
 
@@ -84,14 +86,35 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .brand span{color:var(--gold)}
 
 .links{
- display:flex;
- gap:20px;
- align-items:center;
- flex-wrap:wrap
+ display:none;
+ flex-basis:100%;
+ padding:12px 0 16px;
+ gap:15px;
+ flex-direction:column;
+ align-items:flex-start
 }
+
+.links.open{display:flex}
 
 .links a{color:var(--muted);font-size:14px}
 .links a:hover,.links a.active{color:var(--gold)}
+
+.menu-toggle{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ background:transparent;
+ color:var(--text);
+ border:1px solid var(--line);
+ border-radius:12px;
+ font-size:22px;
+ padding:7px 12px
+}
+
+.admin-page-label{
+ font:22px 'Fraunces',Georgia,serif;
+ color:var(--text)
+}
 
 .section{padding:48px 0}
 .section h1{font-size:42px;margin:8px 0}
@@ -110,18 +133,19 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .notice{
  padding:12px 14px;
  border-radius:10px;
- background:#1b1e23;
+ background:var(--panel2);
  border:1px solid var(--line);
  margin:12px 0
 }
 
-.notice.error{border-color:#713b3b;color:#ffb4b4}
-.notice.ok{border-color:#315d49;color:#a8efca}
+.notice.error{border-color:#D9AAA5;color:#9D4038}
+.notice.ok{border-color:#B7C8A8;color:#526447}
 
 .tablewrap{
  overflow:auto;
  border:1px solid var(--line);
- border-radius:12px
+ border-radius:16px;
+ background:var(--panel)
 }
 
 table{
@@ -140,7 +164,8 @@ th,td{
 th{
  color:var(--gold);
  font-size:12px;
- text-transform:uppercase
+ text-transform:uppercase;
+ background:var(--panel2)
 }
 
 input,textarea,select{
@@ -148,13 +173,17 @@ input,textarea,select{
  padding:10px 12px;
  border-radius:9px;
  border:1px solid var(--line);
- background:#0c0e11;
+ background:var(--panel);
  color:var(--text);
  outline:none;
  margin:4px 0
 }
 
-input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+input:focus,textarea:focus,select:focus{
+ border-color:var(--sage);
+ outline:2px solid var(--sage);
+ outline-offset:1px
+}
 
 textarea{min-height:75px;resize:vertical}
 
@@ -165,13 +194,32 @@ textarea{min-height:75px;resize:vertical}
  display:inline-block;
  border-radius:30px;
  padding:3px 9px;
- background:#242932;
- color:#ddd;
+ background:var(--panel2);
+ color:var(--text);
  font-size:12px
 }
 
 .actions{display:grid;gap:8px;min-width:115px}
 .actions button{width:100%}
+
+.live-indicator{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ color:var(--muted);
+ font-size:12px;
+ margin-top:8px
+}
+
+.live-dot{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:#B85C50;
+ display:inline-block
+}
+
+.live-dot.connected{background:#626C52}
 
 footer{
  border-top:1px solid var(--line);
@@ -181,7 +229,8 @@ footer{
  font-size:13px
 }
 
-/* Premium confirmation modal */
+/* Delete confirmation */
+
 .modal-backdrop{
  position:fixed;
  inset:0;
@@ -190,7 +239,7 @@ footer{
  align-items:center;
  justify-content:center;
  padding:20px;
- background:rgba(0,0,0,.78);
+ background:rgba(48,49,45,.55);
  backdrop-filter:blur(9px)
 }
 
@@ -199,10 +248,10 @@ footer{
 .modal{
  width:min(440px,100%);
  padding:28px;
- background:linear-gradient(145deg,#191c21,#0e1013);
- border:1px solid #514329;
+ background:var(--panel);
+ border:1px solid var(--line);
  border-radius:20px;
- box-shadow:0 25px 90px #000b;
+ box-shadow:0 25px 90px #0003;
  animation:modalIn .2s ease-out
 }
 
@@ -217,9 +266,9 @@ footer{
  border-radius:15px;
  display:grid;
  place-items:center;
- background:#382222;
- border:1px solid #754141;
- color:#ffaaaa;
+ background:#F3E4DF;
+ border:1px solid #D9AAA5;
+ color:#9D4038;
  font-size:25px;
  margin-bottom:18px
 }
@@ -231,18 +280,16 @@ footer{
 .modal-actions button{flex:1}
 
 .modal-actions .cancel{
- background:#242932;
- color:#eee;
- border:1px solid #3b4049
+ background:var(--panel2);
+ color:var(--text);
+ border:1px solid var(--line)
 }
 
 .modal-actions .confirm{
- background:#8c3535;
+ background:#B85C50;
  color:white;
- border:1px solid #b34c4c
+ border:1px solid #B85C50
 }
-
-.modal-actions .confirm:hover{background:#a33d3d}
 
 .modal .order-ref{
  display:block;
@@ -259,215 +306,33 @@ footer{
  max-width:min(380px,calc(100% - 40px));
  padding:14px 18px;
  border-radius:12px;
- background:#171b1e;
- border:1px solid #315d49;
- color:#a8efca;
- box-shadow:0 12px 40px #0009;
+ background:var(--panel);
+ border:1px solid #B7C8A8;
+ color:#526447;
+ box-shadow:0 12px 40px #0002;
  display:none
 }
 
 .toast.show{display:block;animation:modalIn .2s ease}
-.toast.error{border-color:#713b3b;color:#ffb4b4}
+.toast.error{border-color:#D9AAA5;color:#9D4038}
 
 @media(max-width:700px){
- .navin{align-items:flex-start;flex-direction:column}
- .links{gap:13px}
+ .navin{align-items:center}
  .section{padding:34px 0}
  .section h1{font-size:34px}
  .modal{padding:23px}
  .modal-actions{flex-direction:column}
 }
 </style>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
-
-<style id="webwinkel-olive-editorial">
-:root{
- --bg:#F7F5EF!important;
- --paper:#F7F5EF;
- --panel:#FFFEFB!important;
- --panel2:#EAE6DC!important;
- --text:#30312D!important;
- --ink:#30312D;
- --muted:#77786F!important;
- --gold:#626C52!important;
- --olive:#626C52;
- --sage:#89927B;
- --taupe:#B6AA98;
- --line:#DDD8CC!important;
- --danger:#B85C50;
- --green:#626C52;
- --white:#FFFEFB;
- color-scheme:light
-}
-
-*{box-sizing:border-box}
-
-html{background:#F7F5EF!important;color-scheme:light}
-
-body{
- background:#F7F5EF!important;
- color:#30312D!important;
- font-family:'DM Sans','Inter',Arial,sans-serif!important
-}
-
-h1,h2,h3,h4,.hero-title,.page-title{
- font-family:'Fraunces',Georgia,serif!important;
- color:#30312D!important;
- letter-spacing:-.035em
-}
-
-p,small,label,td,th,span,div{text-wrap:pretty}
-
-a{color:#626C52}
-
-button,.btn,[type=submit]{
- background:#626C52!important;
- color:#FFFEFB!important;
- border:1px solid #626C52!important;
- border-radius:999px!important;
- box-shadow:none!important
-}
-
-button:hover,.btn:hover,[type=submit]:hover{background:#4F5942!important}
-
-input,select,textarea{
- background:#FFFEFB!important;
- color:#30312D!important;
- border:1px solid #D5D0C4!important;
- border-radius:12px!important
-}
-
-input:focus,select:focus,textarea:focus{
- outline:2px solid #89927B!important;
- outline-offset:1px
-}
-
-.card,.panel,.box,.stat,.item,.notification,.table-wrap,.form-card,.content-card{
- background:#FFFEFB!important;
- border-color:#DDD8CC!important;
- color:#30312D!important;
- box-shadow:0 8px 28px rgba(48,49,45,.055)!important;
- border-radius:18px!important
-}
-
-header,.nav,.navbar,nav,aside{
- background:rgba(247,245,239,.96)!important;
- color:#30312D!important;
- border-color:#DDD8CC!important;
- backdrop-filter:blur(12px)
-}
-
-header a,.nav a,.navbar a,nav a,.brand{color:#30312D!important}
-
-.brand{
- display:inline-flex!important;
- align-items:center!important;
- gap:10px!important;
- max-width:100%!important;
- white-space:nowrap!important;
- line-height:1.15!important;
- overflow:visible!important
-}
-
-.brand img,header img,.logo{
- width:auto!important;
- height:auto!important;
- max-width:min(52px,14vw)!important;
- max-height:48px!important;
- object-fit:contain!important;
- flex:0 0 auto!important;
- vertical-align:middle!important
-}
-
-header h1,header .brand,nav .brand{margin:0!important}
-
-footer{color:#77786F!important;border-color:#DDD8CC!important}
-
-table{color:#30312D!important;border-color:#DDD8CC!important}
-th{background:#EAE6DC!important;color:#30312D!important}
-td{border-color:#E8E3D9!important}
-
-.badge,.tag,.pill{
- background:#EAE6DC!important;
- color:#626C52!important;
- border-color:#D5D0C4!important
-}
-
-hr{border:0;border-top:1px solid #DDD8CC!important}
-
-@media(max-width:600px){
- header,.nav,.navbar{
-  padding-left:4vw!important;
-  padding-right:4vw!important
- }
- .brand{
-  gap:7px!important;
-  font-size:clamp(17px,4.8vw,22px)!important
- }
- .brand img,header img,.logo{
-  max-width:42px!important;
-  max-height:40px!important
- }
- h1{font-size:clamp(1.8rem,8vw,2.8rem)!important}
-}
-</style>
-
-<style id="admin-hamburger-style">
-.menu-toggle{
- display:inline-flex!important;
- align-items:center;
- justify-content:center;
- background:transparent!important;
- color:var(--ink,#30312D)!important;
- border:1px solid var(--line,#DDD8CC)!important;
- border-radius:12px!important;
- font-size:22px;
- padding:7px 12px!important
-}
-
-.admin-page-label{
- font:22px 'Fraunces',Georgia,serif;
- color:var(--ink,#30312D)
-}
-
-.navin{
- display:flex!important;
- align-items:center!important;
- justify-content:flex-start!important;
- gap:16px!important;
- flex-wrap:wrap
-}
-
-.links{
- display:none!important;
- flex-basis:100%;
- padding:12px 0 16px;
- gap:15px!important;
- flex-direction:column!important;
- align-items:flex-start!important
-}
-
-.links.open{display:flex!important}
-.links a{color:var(--ink,#30312D)!important}
-</style>
-
-<script>
-document.addEventListener("DOMContentLoaded",()=>{
- const b=document.getElementById("adminMenuToggle");
- const n=document.getElementById("adminLinks");
- b?.addEventListener("click",()=>n.classList.toggle("open"));
-});
-</script>
 </head>
 
 <body>
 
 <header class="nav">
  <div class="wrap navin">
+
   <button class="menu-toggle" id="adminMenuToggle" aria-label="Open admin menu">☰</button>
+
   <strong class="admin-page-label">Orders</strong>
 
   <nav class="links" id="adminLinks">
@@ -480,18 +345,29 @@ document.addEventListener("DOMContentLoaded",()=>{
    <a href="proof-of-payments.html">Proof of Payments</a>
    <a href="login.html" id="logoutLink">Sign out</a>
   </nav>
+
  </div>
 </header>
 
 <main class="wrap">
  <section class="section">
+
   <div class="eyebrow">Sales</div>
   <h1>Orders</h1>
-  <p class="muted">Manage orders and send updates directly to your customers.</p>
+
+  <p class="muted">
+   Manage orders and send updates directly to your customers.
+  </p>
+
+  <div class="live-indicator">
+   <span class="live-dot" id="liveDot"></span>
+   <span id="liveStatus">Connecting to live updates...</span>
+  </div>
 
   <div id="orders" class="tablewrap">
    <div class="notice">Loading orders...</div>
   </div>
+
  </section>
 </main>
 
@@ -499,18 +375,27 @@ document.addEventListener("DOMContentLoaded",()=>{
  <div class="wrap">© <span id="year"></span> WebWinkel. Built in South Africa.</div>
 </footer>
 
-<!-- Custom Delete Confirmation -->
+<!-- Delete Confirmation -->
+
 <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
  <div class="modal">
+
   <div class="modal-icon">!</div>
+
   <h2 id="modalTitle">Delete this order?</h2>
-  <p>This action cannot be undone. The order and its linked notifications and push subscriptions may be permanently deleted.</p>
+
+  <p>
+   This action cannot be undone. The order and its linked notifications and push subscriptions may be permanently deleted.
+  </p>
+
   <span class="order-ref" id="deleteOrderRef"></span>
 
   <div class="modal-actions">
    <button class="cancel" id="cancelDelete" type="button">Cancel</button>
    <button class="confirm" id="confirmDelete" type="button">Delete Permanently</button>
   </div>
+
  </div>
 </div>
 
@@ -520,6 +405,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 <script>
 const SUPABASE_URL='https://xwosloizolfwaihmumbl.supabase.co';
+
 const SUPABASE_KEY='sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
 
 const db=window.supabase.createClient(
@@ -527,9 +413,20 @@ const db=window.supabase.createClient(
  SUPABASE_KEY
 );
 
-document.getElementById('year').textContent=new Date().getFullYear();
+const $=id=>document.getElementById(id);
+
+$('year').textContent=new Date().getFullYear();
+
+/* ADMIN MENU */
+
+$('adminMenuToggle').addEventListener('click',()=>{
+ $('adminLinks').classList.toggle('open');
+});
+
+/* ADMIN AUTHENTICATION */
 
 async function requireAdmin(){
+
  const {data:{session}}=await db.auth.getSession();
 
  if(!session){
@@ -548,11 +445,13 @@ async function requireAdmin(){
  return true;
 }
 
-document.getElementById('logoutLink')?.addEventListener('click',async e=>{
+$('logoutLink').addEventListener('click',async e=>{
  e.preventDefault();
  await db.auth.signOut();
  location.href='login.html';
 });
+
+/* HTML ESCAPING */
 
 function esc(v){
  return String(v??'').replace(/[&<>"']/g,c=>({
@@ -564,43 +463,13 @@ function esc(v){
  }[c]));
 }
 
-let pendingDeleteId=null;
-let pendingDeleteNumber='';
-
-const deleteModal=document.getElementById('deleteModal');
-const confirmDeleteBtn=document.getElementById('confirmDelete');
-
-function openDeleteModal(id,orderNumber){
- pendingDeleteId=id;
- pendingDeleteNumber=orderNumber;
- document.getElementById('deleteOrderRef').textContent='Order: '+orderNumber;
- deleteModal.classList.add('show');
-}
-
-function closeDeleteModal(){
- deleteModal.classList.remove('show');
- pendingDeleteId=null;
- pendingDeleteNumber='';
- confirmDeleteBtn.disabled=false;
- confirmDeleteBtn.textContent='Delete Permanently';
-}
-
-document.getElementById('cancelDelete').addEventListener('click',closeDeleteModal);
-
-deleteModal.addEventListener('click',e=>{
- if(e.target===deleteModal)closeDeleteModal();
-});
-
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&deleteModal.classList.contains('show')){
-  closeDeleteModal();
- }
-});
+/* TOAST */
 
 let toastTimer;
 
 function showToast(message,isError=false){
- const toast=document.getElementById('toast');
+
+ const toast=$('toast');
 
  toast.textContent=message;
  toast.classList.toggle('error',isError);
@@ -613,133 +482,214 @@ function showToast(message,isError=false){
  },4000);
 }
 
-async function loadOrders(){
- const host=document.getElementById('orders');
+/* DELETE MODAL */
 
- host.innerHTML='<div class="notice">Loading orders...</div>';
+let pendingDeleteId=null;
+let pendingDeleteNumber='';
 
- const {data,error}=await db
-  .from('orders')
-  .select('*')
-  .order('created_at',{ascending:false});
+const deleteModal=$('deleteModal');
+const confirmDeleteBtn=$('confirmDelete');
 
- if(error){
-  host.innerHTML='<div class="notice error">Could not load orders: '+esc(error.message)+'</div>';
-  return;
- }
+function openDeleteModal(id,orderNumber){
 
- if(!data?.length){
-  host.innerHTML='<div class="notice">No orders have been received yet.</div>';
-  return;
- }
+ pendingDeleteId=id;
+ pendingDeleteNumber=orderNumber;
 
- host.innerHTML=`
- <table>
- <thead>
- <tr>
- <th>Order / Customer</th>
- <th>Package</th>
- <th>Contact</th>
- <th>Status</th>
- <th>Payment</th>
- <th>Update</th>
- <th>Customer Notification</th>
- <th>Actions</th>
- </tr>
- </thead>
+ $('deleteOrderRef').textContent='Order: '+orderNumber;
 
- <tbody>
- ${data.map(o=>`
- <tr>
-
- <td>
- <b>${esc(o.order_number)}</b><br>
- ${esc(o.customer_name)}<br>
- <span class="small">${esc(o.customer_email)}</span>
- </td>
-
- <td>
- ${esc(o.package_name)}<br>
- R ${Number(o.package_price||0).toFixed(2)}
- </td>
-
- <td>${esc(o.customer_phone)}</td>
-
- <td>
- <select id="s-${esc(o.id)}">
- ${['pending','confirmed','in_progress','completed','cancelled'].map(x=>
-  `<option ${o.status===x?'selected':''} value="${x}">${x}</option>`
- ).join('')}
- </select>
- </td>
-
- <td>
- <select id="p-${esc(o.id)}">
- ${['unpaid','pending','paid','refunded'].map(x=>
-  `<option ${o.payment_status===x?'selected':''} value="${x}">${x}</option>`
- ).join('')}
- </select>
- </td>
-
- <td>
- <button onclick="saveOrder('${esc(o.id)}')">Save</button>
- </td>
-
- <td>
- <a class="btn"
- style="display:inline-block;text-align:center;margin:5px 0"
- href="send-notification.html?order=${encodeURIComponent(o.id)}">
- Open Notification Page
- </a>
-
- <form class="notify-form" onsubmit="sendCustomerNotification(event,'${esc(o.id)}')">
-
- <input
-  id="nt-${esc(o.id)}"
-  maxlength="120"
-  placeholder="Notification title"
-  required>
-
- <textarea
-  id="nm-${esc(o.id)}"
-  maxlength="2000"
-  placeholder="Write your message to the customer..."
-  required></textarea>
-
- <select id="ny-${esc(o.id)}">
-  <option value="update">General update</option>
-  <option value="status">Order status</option>
-  <option value="payment">Payment update</option>
- </select>
-
- <button id="nb-${esc(o.id)}" type="submit">
-  Send Notification
- </button>
-
- <div id="nr-${esc(o.id)}" class="small"></div>
-
- </form>
- </td>
-
- <td>
- <div class="actions">
-  <button
-   class="danger"
-   onclick="askDeleteOrder('${esc(o.id)}','${esc(o.order_number)}')">
-   Delete Order
-  </button>
- </div>
- </td>
-
- </tr>
- `).join('')}
- </tbody>
- </table>`;
+ deleteModal.classList.add('show');
 }
 
+function closeDeleteModal(){
+
+ deleteModal.classList.remove('show');
+
+ pendingDeleteId=null;
+ pendingDeleteNumber='';
+
+ confirmDeleteBtn.disabled=false;
+ confirmDeleteBtn.textContent='Delete Permanently';
+}
+
+$('cancelDelete').addEventListener('click',closeDeleteModal);
+
+deleteModal.addEventListener('click',e=>{
+ if(e.target===deleteModal)closeDeleteModal();
+});
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&deleteModal.classList.contains('show')){
+  closeDeleteModal();
+ }
+});
+
+/* LOAD ORDERS */
+
+let isLoadingOrders=false;
+let reloadAfterCurrentLoad=false;
+
+async function loadOrders(){
+
+ if(isLoadingOrders){
+  reloadAfterCurrentLoad=true;
+  return;
+ }
+
+ isLoadingOrders=true;
+
+ const host=$('orders');
+
+ try{
+
+  const {data,error}=await db
+   .from('orders')
+   .select('*')
+   .order('created_at',{ascending:false});
+
+  if(error)throw error;
+
+  if(!data?.length){
+
+   host.innerHTML='<div class="notice">No orders have been received yet.</div>';
+
+   return;
+  }
+
+  host.innerHTML=`
+  <table>
+  <thead>
+  <tr>
+   <th>Order / Customer</th>
+   <th>Package</th>
+   <th>Contact</th>
+   <th>Status</th>
+   <th>Payment</th>
+   <th>Update</th>
+   <th>Customer Notification</th>
+   <th>Actions</th>
+  </tr>
+  </thead>
+
+  <tbody>
+
+  ${data.map(o=>`
+
+  <tr>
+
+   <td>
+    <b>${esc(o.order_number)}</b><br>
+    ${esc(o.customer_name)}<br>
+    <span class="small">${esc(o.customer_email)}</span>
+   </td>
+
+   <td>
+    ${esc(o.package_name)}<br>
+    R ${Number(o.package_price||0).toFixed(2)}
+   </td>
+
+   <td>${esc(o.customer_phone)}</td>
+
+   <td>
+    <select id="s-${esc(o.id)}">
+     ${['pending','confirmed','in_progress','completed','cancelled'].map(x=>
+      `<option ${o.status===x?'selected':''} value="${x}">${x}</option>`
+     ).join('')}
+    </select>
+   </td>
+
+   <td>
+    <select id="p-${esc(o.id)}">
+     ${['unpaid','pending','paid','refunded'].map(x=>
+      `<option ${o.payment_status===x?'selected':''} value="${x}">${x}</option>`
+     ).join('')}
+    </select>
+   </td>
+
+   <td>
+    <button onclick="saveOrder('${esc(o.id)}')">Save</button>
+   </td>
+
+   <td>
+
+    <a class="btn"
+       style="display:inline-block;text-align:center;margin:5px 0"
+       href="send-notification.html?order=${encodeURIComponent(o.id)}">
+       Open Notification Page
+    </a>
+
+    <form class="notify-form"
+     onsubmit="sendCustomerNotification(event,'${esc(o.id)}')">
+
+     <input
+      id="nt-${esc(o.id)}"
+      maxlength="120"
+      placeholder="Notification title"
+      required>
+
+     <textarea
+      id="nm-${esc(o.id)}"
+      maxlength="2000"
+      placeholder="Write your message to the customer..."
+      required></textarea>
+
+     <select id="ny-${esc(o.id)}">
+      <option value="update">General update</option>
+      <option value="status">Order status</option>
+      <option value="payment">Payment update</option>
+     </select>
+
+     <button id="nb-${esc(o.id)}" type="submit">
+      Send Notification
+     </button>
+
+     <div id="nr-${esc(o.id)}" class="small"></div>
+
+    </form>
+
+   </td>
+
+   <td>
+    <div class="actions">
+     <button
+      class="danger"
+      onclick="askDeleteOrder('${esc(o.id)}','${esc(o.order_number)}')">
+      Delete Order
+     </button>
+    </div>
+   </td>
+
+  </tr>
+
+  `).join('')}
+
+  </tbody>
+  </table>`;
+
+ }catch(error){
+
+  host.innerHTML=
+   '<div class="notice error">Could not load orders: '+
+   esc(error.message)+'</div>';
+
+ }finally{
+
+  isLoadingOrders=false;
+
+  if(reloadAfterCurrentLoad){
+   reloadAfterCurrentLoad=false;
+   scheduleOrdersReload();
+  }
+ }
+}
+
+/* SAVE ORDER */
+
 window.saveOrder=async id=>{
- const status=document.getElementById('s-'+id).value;
- const payment_status=document.getElementById('p-'+id).value;
+
+ const status=$('s-'+id)?.value;
+ const payment_status=$('p-'+id)?.value;
+
+ if(!status||!payment_status)return;
 
  const {error}=await db
   .from('orders')
@@ -747,27 +697,34 @@ window.saveOrder=async id=>{
   .eq('id',id);
 
  if(error){
+
   showToast('Could not update order: '+error.message,true);
+
  }else{
+
   showToast('Order updated successfully.');
+
  }
 };
 
 /* CUSTOMER NOTIFICATION + EMAIL */
 
 window.sendCustomerNotification=async(event,orderId)=>{
+
  event.preventDefault();
 
- const title=document.getElementById('nt-'+orderId).value.trim();
- const message=document.getElementById('nm-'+orderId).value.trim();
- const notification_type=document.getElementById('ny-'+orderId).value;
+ const title=$('nt-'+orderId).value.trim();
+ const message=$('nm-'+orderId).value.trim();
+ const notification_type=$('ny-'+orderId).value;
 
- const button=document.getElementById('nb-'+orderId);
- const result=document.getElementById('nr-'+orderId);
+ const button=$('nb-'+orderId);
+ const result=$('nr-'+orderId);
 
  if(!title||!message){
+
   result.textContent='Please enter a title and message.';
   result.style.color='#B85C50';
+
   return;
  }
 
@@ -777,7 +734,7 @@ window.sendCustomerNotification=async(event,orderId)=>{
 
  try{
 
-  // STEP 1: Create the in-app customer notification
+  /* STEP 1: CREATE IN-APP NOTIFICATION */
 
   const {data:notificationId,error:notificationError}=
    await db.rpc('send_customer_notification',{
@@ -788,16 +745,20 @@ window.sendCustomerNotification=async(event,orderId)=>{
    });
 
   if(notificationError){
+
    throw new Error(
     'Could not create notification: '+notificationError.message
    );
+
   }
 
   if(!notificationId){
+
    throw new Error('Notification was created without an ID.');
+
   }
 
-  // STEP 2: Send the same notification by email
+  /* STEP 2: SEND EMAIL */
 
   const {data:emailData,error:emailError}=
    await db.functions.invoke('send-email',{
@@ -806,9 +767,6 @@ window.sendCustomerNotification=async(event,orderId)=>{
      notification_id:notificationId
     }
    });
-
-  // The in-app notification has already been created.
-  // Do not create it again if the email fails.
 
   if(emailError||!emailData?.success){
 
@@ -839,10 +797,8 @@ window.sendCustomerNotification=async(event,orderId)=>{
 
   }
 
-  // Clear the form after the notification was created.
-
-  document.getElementById('nt-'+orderId).value='';
-  document.getElementById('nm-'+orderId).value='';
+  $('nt-'+orderId).value='';
+  $('nm-'+orderId).value='';
 
  }catch(error){
 
@@ -859,14 +815,18 @@ window.sendCustomerNotification=async(event,orderId)=>{
  }
 };
 
+/* DELETE ORDER */
+
 window.askDeleteOrder=(id,orderNumber)=>{
  openDeleteModal(id,orderNumber);
 };
 
 confirmDeleteBtn.addEventListener('click',async()=>{
+
  if(!pendingDeleteId)return;
 
  const id=pendingDeleteId;
+ const orderNumber=pendingDeleteNumber;
 
  confirmDeleteBtn.disabled=true;
  confirmDeleteBtn.textContent='Deleting...';
@@ -877,25 +837,129 @@ confirmDeleteBtn.addEventListener('click',async()=>{
   .eq('id',id);
 
  if(error){
+
   closeDeleteModal();
+
   showToast('Could not delete order: '+error.message,true);
+
   return;
  }
 
  closeDeleteModal();
 
- showToast(
-  'Order '+pendingDeleteNumber+' deleted successfully.'
- );
+ showToast('Order '+orderNumber+' deleted successfully.');
 
  await loadOrders();
+
 });
 
-(async()=>{
- if(await requireAdmin()){
-  await loadOrders();
+/* LIVE REALTIME UPDATES */
+
+let ordersChannel=null;
+let ordersReloadTimer=null;
+
+function setLiveStatus(connected,message){
+
+ $('liveDot').classList.toggle('connected',connected);
+ $('liveStatus').textContent=message;
+
+}
+
+function scheduleOrdersReload(){
+
+ clearTimeout(ordersReloadTimer);
+
+ ordersReloadTimer=setTimeout(()=>{
+  loadOrders();
+ },500);
+
+}
+
+function startOrdersRealtime(){
+
+ if(ordersChannel){
+
+  db.removeChannel(ordersChannel);
+  ordersChannel=null;
+
  }
+
+ setLiveStatus(false,'Connecting to live updates...');
+
+ ordersChannel=db
+  .channel('admin-orders-live')
+
+  .on(
+   'postgres_changes',
+   {
+    event:'*',
+    schema:'public',
+    table:'orders'
+   },
+   payload=>{
+
+    console.log(
+     'Realtime order event:',
+     payload.eventType,
+     payload
+    );
+
+    scheduleOrdersReload();
+
+   }
+  )
+
+  .subscribe((status,error)=>{
+
+   console.log('Orders Realtime:',status,error||'');
+
+   if(status==='SUBSCRIBED'){
+
+    setLiveStatus(true,'Live updates connected');
+
+   }else if(status==='CHANNEL_ERROR'){
+
+    setLiveStatus(false,'Live connection error');
+
+   }else if(status==='TIMED_OUT'){
+
+    setLiveStatus(false,'Live connection timed out');
+
+   }else if(status==='CLOSED'){
+
+    setLiveStatus(false,'Live connection closed');
+
+   }
+
+  });
+
+}
+
+/* START ADMIN PAGE */
+
+(async()=>{
+
+ if(await requireAdmin()){
+
+  startOrdersRealtime();
+
+  await loadOrders();
+
+ }
+
 })();
+
+/* CLEAN UP WHEN PAGE IS CLOSED */
+
+window.addEventListener('beforeunload',()=>{
+
+ clearTimeout(ordersReloadTimer);
+
+ if(ordersChannel){
+  db.removeChannel(ordersChannel);
+ }
+
+});
 </script>
 
 </body>
