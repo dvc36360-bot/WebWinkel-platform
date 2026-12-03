@@ -101,7 +101,8 @@ margin:13px 0 5px
 font-size:22px;
 font-weight:700;
 color:var(--olive);
-margin:10px 0
+margin:10px 0;
+overflow-wrap:anywhere
 }
 .features{
 padding-left:20px;
@@ -136,6 +137,7 @@ cursor:pointer
 .total{
 display:flex;
 justify-content:space-between;
+gap:10px;
 font-weight:800;
 font-size:19px;
 padding:16px 0
@@ -276,6 +278,18 @@ minimumFractionDigits:2,
 maximumFractionDigits:2
 });
 
+/* FLEXIBLE PRICE DISPLAY */
+
+function hasTextPrice(p){
+return Boolean(String(p.price_label || '').trim());
+}
+
+function displayPrice(p){
+return hasTextPrice(p)
+? String(p.price_label).trim()
+: money(p.price);
+}
+
 $('menuBtn').onclick = () =>
 $('drawer').classList.toggle('open');
 
@@ -305,7 +319,7 @@ u.user_metadata?.phone || '';
 
 const {data,error} = await db
 .from('products')
-.select('id,name,description,price,currency,features,image_url')
+.select('id,name,description,price,price_label,currency,features,image_url')
 .eq('is_active',true)
 .order('sort_order');
 
@@ -331,7 +345,7 @@ loading="lazy">
 
 <p class="muted">${esc(p.description || '')}</p>
 
-<div class="price">${money(p.price)}</div>
+<div class="price">${esc(displayPrice(p))}</div>
 
 ${Array.isArray(p.features) && p.features.length ? `
 <ul class="features">
@@ -392,11 +406,13 @@ $('cartItems').innerHTML = cart.length
 
 <div>
 <b>${esc(x.name)}</b>
-<div class="muted">${x.qty} × ${money(x.price)}</div>
+<div class="muted">
+${x.qty} × ${esc(displayPrice(x))}
+</div>
 </div>
 
 <div>
-<b>${money(x.price*x.qty)}</b><br>
+<b>${hasTextPrice(x) ? 'To be confirmed' : money(x.price*x.qty)}</b><br>
 <button onclick="removeCart('${esc(x.id)}')">Remove</button>
 </div>
 
@@ -404,8 +420,13 @@ $('cartItems').innerHTML = cart.length
 `).join('')
 : '<div class="empty">Your cart is empty.</div>';
 
+const hasFlexiblePrice =
+cart.some(x => hasTextPrice(x));
+
 $('cartTotal').textContent =
-money(cart.reduce((a,x)=>a+x.price*x.qty,0));
+hasFlexiblePrice
+? 'To be confirmed'
+: money(cart.reduce((a,x)=>a+x.price*x.qty,0));
 
 $('orderBtn').disabled = !cart.length;
 }
@@ -484,6 +505,17 @@ try{
 
 for(const p of cart){
 
+const customerNotes = $('notes').value.trim();
+
+const priceReminder = hasTextPrice(p)
+? `Package price displayed: ${displayPrice(p)}. Final price must be discussed and agreed directly with the customer. Please contact the customer before requesting payment.`
+: '';
+
+const combinedNotes = [
+customerNotes ? `Customer notes: ${customerNotes}` : '',
+priceReminder
+].filter(Boolean).join('\n\n');
+
 const {data,error} = await db.rpc(
 'create_customer_order',
 {
@@ -491,7 +523,7 @@ p_product_id:p.id,
 p_customer_name:user.user_metadata?.full_name || user.email,
 p_customer_email:user.email,
 p_customer_phone:phone,
-p_customer_notes:$('notes').value.trim() || null
+p_customer_notes:combinedNotes || null
 }
 );
 
@@ -504,7 +536,8 @@ throw new Error('An order could not be confirmed.');
 const order = {
 name:p.name,
 number:data[0].order_number,
-orderId:data[0].order_id
+orderId:data[0].order_id,
+flexiblePrice:hasTextPrice(p)
 };
 
 completed.push(order);
@@ -532,10 +565,21 @@ renderCart();
 const emailIssues =
 completed.filter(x => x.emailError);
 
+const flexibleOrders =
+completed.filter(x => x.flexiblePrice);
+
 $('message').innerHTML =
 '<div class="msg">' +
 'Your order has been submitted successfully. ' +
 'You can follow it in your client dashboard.' +
+
+(
+flexibleOrders.length
+?
+'<br><br><strong>Price confirmation:</strong> ' +
+'WebWinkel will contact you to discuss the requirements and agree on the final price before payment.'
+: ''
+) +
 
 (
 emailIssues.length
@@ -553,7 +597,7 @@ esc(x.number)+': '+esc(x.emailError)
 if(!emailIssues.length){
 setTimeout(() => {
 location.href = 'portal.html';
-},1800);
+},2500);
 }
 
 }catch(e){
