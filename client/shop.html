@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#F7F5EF">
 <title>Shop | WebWinkel</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+
 <style>
 :root{
 --paper:#F7F5EF;
@@ -76,7 +77,11 @@ border-radius:12px;background:var(--cream)
 border:0;border-radius:999px;background:var(--olive);
 color:white;padding:11px 16px;font-weight:700;cursor:pointer
 }
-.btn:disabled{opacity:.5}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.test-btn{
+background:var(--cream);color:var(--ink);
+border:1px solid var(--line);margin-top:10px
+}
 .cart{position:sticky;top:82px}
 .cart h2{font:26px Fraunces,serif;margin:0}
 .cartline{
@@ -123,6 +128,7 @@ onclick="document.getElementById('cartPanel').scrollIntoView({behavior:'smooth'}
 Cart (<span id="cartCountTop">0</span>)
 </button>
 </div>
+
 <nav class="wrap drawer" id="drawer">
 <a href="portal.html">Dashboard</a>
 <a href="shop.html">Shop</a>
@@ -134,6 +140,7 @@ Cart (<span id="cartCountTop">0</span>)
 </header>
 
 <main class="wrap">
+
 <section class="hero">
 <div class="eyebrow">Web packages</div>
 <h1>Find the right package for your next step.</h1>
@@ -141,6 +148,7 @@ Cart (<span id="cartCountTop">0</span>)
 </section>
 
 <div class="layout">
+
 <section>
 <div id="products" class="products">
 <div class="empty">Loading available packages…</div>
@@ -148,9 +156,12 @@ Cart (<span id="cartCountTop">0</span>)
 </section>
 
 <aside class="card cart" id="cartPanel">
+
 <h2>Your cart</h2>
 <p class="muted">Review your selected packages before ordering.</p>
+
 <div id="cartItems" class="empty">Your cart is empty.</div>
+
 <div class="total">
 <span>Total</span>
 <span id="cartTotal">R 0.00</span>
@@ -158,18 +169,37 @@ Cart (<span id="cartCountTop">0</span>)
 
 <div class="field">
 <label for="phone">Contact number</label>
-<input id="phone" type="tel" autocomplete="tel" placeholder="Your phone number" required>
+<input id="phone" type="tel" autocomplete="tel"
+placeholder="Your phone number" required>
 </div>
 
 <div class="field">
 <label for="notes">Order notes (optional)</label>
-<textarea id="notes" rows="3" placeholder="Anything we should know?"></textarea>
+<textarea id="notes" rows="3"
+placeholder="Anything we should know?"></textarea>
 </div>
 
 <button class="btn" id="orderBtn" style="width:100%" disabled>
 Order Now
 </button>
+
 <div id="message" aria-live="polite"></div>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+
+<h2 style="font-size:21px">Email diagnostics</h2>
+<p class="muted">
+Test the existing WebWinkel order email without creating another order.
+</p>
+
+<button class="btn test-btn" id="testEmailBtn" style="width:100%">
+Test Admin Email
+</button>
+
+<div id="emailTestResult" class="msg" aria-live="polite">
+Ready to test the existing order.
+</div>
+
 </aside>
 </div>
 </main>
@@ -188,7 +218,9 @@ let user = null;
 let products = [];
 let cart = [];
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+const TEST_ORDER_ID = 'ff8eefd4-9efd-4307-a8d2-ce47aedbf38c';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({
 '&':'&amp;',
 '<':'&lt;',
 '>':'&gt;',
@@ -201,7 +233,8 @@ minimumFractionDigits:2,
 maximumFractionDigits:2
 });
 
-$('menuBtn').onclick = () => $('drawer').classList.toggle('open');
+$('menuBtn').onclick = () =>
+$('drawer').classList.toggle('open');
 
 $('signout').onclick = async e => {
 e.preventDefault();
@@ -209,12 +242,14 @@ await db.auth.signOut();
 location.href = 'login.html';
 };
 
+/* Load authenticated customer and products */
 async function init(){
 
 const {data:{user:u},error:userError} = await db.auth.getUser();
 
 if(userError || !u){
-location.href = 'login.html?next=' + encodeURIComponent('shop.html' + location.search);
+location.href = 'login.html?next=' +
+encodeURIComponent('shop.html' + location.search);
 return;
 }
 
@@ -228,7 +263,8 @@ const {data,error} = await db
 .order('sort_order');
 
 if(error){
-$('products').textContent = 'Could not load packages: ' + error.message;
+$('products').textContent =
+'Could not load packages: ' + error.message;
 return;
 }
 
@@ -245,19 +281,25 @@ ${p.image_url
 <div class="price">${money(p.price)}</div>
 ${Array.isArray(p.features) && p.features.length
 ? `<ul class="features">
-${p.features.map(f => `<li>${esc(typeof f === 'string' ? f : f.name || f.title || '')}</li>`).join('')}
+${p.features.map(f =>
+`<li>${esc(typeof f === 'string' ? f : f.name || f.title || '')}</li>`
+).join('')}
 </ul>`
 : ''}
-<button class="btn" onclick="addToCart('${esc(p.id)}')">Add to Cart</button>
+<button class="btn" onclick="addToCart('${esc(p.id)}')">
+Add to Cart
+</button>
 </article>
 `).join('')
 : '<div class="empty">No packages are available right now.</div>';
 
-const selectedProduct = new URLSearchParams(location.search).get('product');
+const selectedProduct =
+new URLSearchParams(location.search).get('product');
 
 if(selectedProduct) addToCart(selectedProduct);
 }
 
+/* Cart */
 window.addToCart = id => {
 const p = products.find(x => x.id === id);
 if(!p) return;
@@ -277,7 +319,8 @@ renderCart();
 
 function renderCart(){
 
-$('cartCountTop').textContent = cart.reduce((a,x) => a + x.qty,0);
+$('cartCountTop').textContent =
+cart.reduce((a,x) => a + x.qty,0);
 
 $('cartItems').innerHTML = cart.length
 ? cart.map(x => `
@@ -301,7 +344,7 @@ cart.reduce((a,x) => a + x.price * x.qty,0)
 $('orderBtn').disabled = !cart.length;
 }
 
-/* Send admin email using the signed-in customer's session */
+/* Shared email function */
 async function sendAdminOrderEmail(orderId){
 
 const {data:sessionData,error:sessionError} =
@@ -312,23 +355,25 @@ if(sessionError) throw sessionError;
 const session = sessionData?.session;
 
 if(!session?.access_token){
-throw new Error('Customer session is missing. Please sign in again.');
+throw new Error('No active customer session. Please sign in again.');
 }
 
-const {data:emailData,error:emailError} =
-await db.functions.invoke('send-order-email',{
+const {data,error} = await db.functions.invoke(
+'send-order-email',
+{
 body:{order_id:orderId},
 headers:{
 Authorization:`Bearer ${session.access_token}`
 }
-});
+}
+);
 
-if(emailError){
+if(error){
 
-let detail = emailError.message || 'Unknown email error';
+let detail = error.message || 'Unknown email error';
 
 try{
-const responseBody = await emailError.context?.json();
+const responseBody = await error.context?.json();
 
 if(responseBody?.error){
 detail = responseBody.error;
@@ -342,14 +387,60 @@ detail += ' — ' + JSON.stringify(responseBody.details);
 throw new Error(detail);
 }
 
-if(emailData?.error){
-throw new Error(emailData.error);
+if(data?.error){
+throw new Error(data.error);
 }
 
-return emailData;
+return data;
 }
 
-/* Submit order */
+/* Temporary existing-order email test */
+$('testEmailBtn').onclick = async () => {
+
+const btn = $('testEmailBtn');
+const result = $('emailTestResult');
+
+btn.disabled = true;
+btn.textContent = 'Testing email...';
+
+result.textContent = 'Checking customer session...';
+
+try{
+
+const {data:{user:currentUser},error:userError} =
+await db.auth.getUser();
+
+if(userError) throw userError;
+
+if(!currentUser){
+throw new Error('Please sign in as the customer first.');
+}
+
+result.textContent = 'Sending existing order email request...';
+
+const response = await sendAdminOrderEmail(TEST_ORDER_ID);
+
+console.log('WebWinkel email test response:',response);
+
+result.textContent =
+'Request completed. Response: ' + JSON.stringify(response);
+
+}catch(error){
+
+console.error('WebWinkel email test failed:',error);
+
+result.textContent = 'EMAIL TEST FAILED: ' +
+(error.message || 'Unknown error');
+
+}finally{
+
+btn.disabled = false;
+btn.textContent = 'Test Admin Email';
+
+}
+};
+
+/* Submit real customer orders */
 $('orderBtn').onclick = async () => {
 
 if(!cart.length || !user) return;
@@ -357,8 +448,8 @@ if(!cart.length || !user) return;
 const phone = $('phone').value.trim();
 
 if(!phone){
-$('message').innerHTML =
-'<div class="msg">Please enter your contact number.</div>';
+$('message').textContent =
+'Please enter your contact number.';
 return;
 }
 
@@ -366,7 +457,7 @@ const btn = $('orderBtn');
 
 btn.disabled = true;
 btn.textContent = 'Submitting order…';
-$('message').innerHTML = '';
+$('message').textContent = '';
 
 let completed = [];
 
@@ -374,13 +465,16 @@ try{
 
 for(const p of cart){
 
-const {data,error} = await db.rpc('create_customer_order',{
+const {data,error} = await db.rpc(
+'create_customer_order',
+{
 p_product_id:p.id,
 p_customer_name:user.user_metadata?.full_name || user.email,
 p_customer_email:user.email,
 p_customer_phone:phone,
 p_customer_notes:$('notes').value.trim() || null
-});
+}
+);
 
 if(error) throw error;
 
@@ -394,19 +488,17 @@ number:data[0].order_number,
 emailError:null
 });
 
-/* Email failure does not cancel the saved order */
 try{
 
 await sendAdminOrderEmail(data[0].order_id);
-
-console.log('Admin order email request completed.');
 
 }catch(emailError){
 
 console.error('send-order-email failed:',emailError);
 
 completed[completed.length - 1].emailError =
-emailError?.message || 'Unknown email error';
+emailError.message || 'Unknown email error';
+
 }
 
 }
@@ -436,12 +528,12 @@ setTimeout(() => location.href = 'portal.html',1800);
 
 }catch(e){
 
-$('message').innerHTML =
-`<div class="msg">${esc(e.message)}${
-completed.length
-? `<br>Already submitted: ${completed.map(x => esc(x.name)).join(', ')}. Please check your Orders before trying again.`
-: ''
-}</div>`;
+$('message').textContent =
+e.message + (completed.length
+? ' Already submitted: ' +
+completed.map(x => x.name).join(', ') +
+'. Please check your Orders before trying again.'
+: '');
 
 }finally{
 
