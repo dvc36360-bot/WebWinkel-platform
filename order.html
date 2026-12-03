@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F7F5EF"><title>Shop | WebWinkel</title></head>
+<body><p><a id="shopLink" href="client/shop.html">Open the WebWinkel shop</a></p>
+<script>
+const product=new URLSearchParams(location.search).get('product');
+const destination='client/shop.html'+(product?'?product='+encodeURIComponent(product):'');
+document.getElementById('shopLink').href=destination;
+location.replace(destination);
+</script></body></html>
