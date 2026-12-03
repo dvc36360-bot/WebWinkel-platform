@@ -1,45 +1,457 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F7F5EF"><title>Shop | WebWinkel</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet"><style>
-:root{--paper:#F7F5EF;--panel:#FFFEFB;--cream:#EAE6DC;--olive:#626C52;--sage:#89927B;--ink:#30312D;--muted:#77786F;--line:#DDD8CC}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 'DM Sans',sans-serif}.wrap{width:min(1160px,92%);margin:auto}header{position:sticky;top:0;background:#F7F5EFed;border-bottom:1px solid var(--line);z-index:5}.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:12px}.menu{font-size:22px;border:0;background:transparent;color:var(--ink);cursor:pointer}.drawer{display:none;padding:10px 0 18px;border-top:1px solid var(--line)}.drawer.open{display:flex;gap:16px;flex-wrap:wrap}.drawer a{color:var(--ink);text-decoration:none}.hero{padding:42px 0 20px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--olive);font-weight:700}.hero h1{font:clamp(38px,6vw,58px)/1.05 Fraunces,serif;margin:10px 0}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 28px #30312d0a}.product img{width:100%;height:165px;object-fit:cover;border-radius:12px;background:var(--cream)}.product h2{font:24px Fraunces,serif;margin:13px 0 5px}.price{font-size:22px;font-weight:700;color:var(--olive);margin:10px 0}.features{padding-left:20px;color:var(--muted);font-size:13px}.btn{border:0;border-radius:999px;background:var(--olive);color:white;padding:11px 16px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.5}.cart{position:sticky;top:82px}.cart h2{font:26px Fraunces,serif;margin:0}.cartline{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.cartline button{border:0;background:none;color:#9a5148;cursor:pointer}.total{display:flex;justify-content:space-between;font-weight:800;font-size:19px;padding:16px 0}.field{margin:12px 0}.field label{display:block;font-size:12px;margin-bottom:5px;color:var(--muted)}input,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fffefa;font:inherit;color:var(--ink)}.msg{margin:12px 0;padding:12px;border-radius:12px;background:var(--cream);overflow-wrap:anywhere}.empty{color:var(--muted);padding:15px 0}.mobile-cart{display:none}@media(max-width:820px){.layout{grid-template-columns:1fr}.cart{position:static}.mobile-cart{display:inline-flex}.hero{padding-top:30px}}
-</style></head><body><header><div class="wrap bar"><button class="menu" id="menuBtn" aria-label="Open menu">☰</button><strong>Shop</strong><button class="btn mobile-cart" onclick="document.getElementById('cartPanel').scrollIntoView({behavior:'smooth'})">Cart (<span id="cartCountTop">0</span>)</button></div><nav class="wrap drawer" id="drawer"><a href="portal.html">Dashboard</a><a href="shop.html">Shop</a><a href="notifications.html">Notifications</a><a href="proof-of-payment.html">Proof of Payment</a><a href="../index.html">Main website</a><a href="#" id="signout">Sign out</a></nav></header><main class="wrap"><section class="hero"><div class="eyebrow">Web packages</div><h1>Find the right package for your next step.</h1><p class="muted">Choose from the packages currently available in the WebWinkel shop.</p></section><div class="layout"><section><div id="products" class="products"><div class="empty">Loading available packages…</div></div></section><aside class="card cart" id="cartPanel"><h2>Your cart</h2><p class="muted">Review your selected packages before ordering.</p><div id="cartItems" class="empty">Your cart is empty.</div><div class="total"><span>Total</span><span id="cartTotal">R 0.00</span></div><div class="field"><label for="phone">Contact number</label><input id="phone" type="tel" autocomplete="tel" placeholder="Your phone number" required></div><div class="field"><label for="notes">Order notes (optional)</label><textarea id="notes" rows="3" placeholder="Anything we should know?"></textarea></div><button class="btn" id="orderBtn" style="width:100%" disabled>Order Now</button><div id="message" aria-live="polite"></div></aside></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const db=window.supabase.createClient('https://xwosloizolfwaihmumbl.supabase.co','sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI');const $=id=>document.getElementById(id);let user=null,products=[],cart=[];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const money=n=>'R '+Number(n||0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
-$('menuBtn').onclick=()=>$('drawer').classList.toggle('open');$('signout').onclick=async e=>{e.preventDefault();await db.auth.signOut();location.href='login.html'};
-async function init(){const {data:{user:u}}=await db.auth.getUser();if(!u){location.href='login.html?next='+encodeURIComponent('shop.html'+location.search);return}user=u;$('phone').value=u.user_metadata?.phone||'';const {data,error}=await db.from('products').select('id,name,description,price,currency,features,image_url').eq('is_active',true).order('sort_order');if(error){$('products').textContent='Could not load packages: '+error.message;return}products=data||[];$('products').innerHTML=products.length?products.map(p=>`<article class="card product">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:''}<h2>${esc(p.name)}</h2><p class="muted">${esc(p.description||'')}</p><div class="price">${money(p.price)}</div>${Array.isArray(p.features)&&p.features.length?`<ul class="features">${p.features.map(f=>`<li>${esc(typeof f==='string'?f:f.name||f.title||'')}</li>`).join('')}</ul>`:''}<button class="btn" onclick="addToCart('${esc(p.id)}')">Add to Cart</button></article>`).join(''):'<div class="empty">No packages are available right now.</div>';const selectedProduct=new URLSearchParams(location.search).get('product');if(selectedProduct)addToCart(selectedProduct);}
-window.addToCart=id=>{const p=products.find(x=>x.id===id);if(!p)return;const old=cart.find(x=>x.id===id);if(old)old.qty++;else cart.push({...p,qty:1});renderCart()};window.removeCart=id=>{cart=cart.filter(x=>x.id!==id);renderCart()};function renderCart(){$('cartCountTop').textContent=cart.reduce((a,x)=>a+x.qty,0);$('cartItems').innerHTML=cart.length?cart.map(x=>`<div class="cartline"><div><b>${esc(x.name)}</b><div class="muted">${x.qty} × ${money(x.price)}</div></div><div><b>${money(x.price*x.qty)}</b><br><button onclick="removeCart('${esc(x.id)}')">Remove</button></div></div>`).join(''):'<div class="empty">Your cart is empty.</div>';$('cartTotal').textContent=money(cart.reduce((a,x)=>a+x.price*x.qty,0));$('orderBtn').disabled=!cart.length}
-$('orderBtn').onclick=async()=>{if(!cart.length||!user)return;const phone=$('phone').value.trim();if(!phone){$('message').innerHTML='<div class="msg">Please enter your contact number.</div>';return}const btn=$('orderBtn');btn.disabled=true;btn.textContent='Submitting order…';$('message').innerHTML='';let completed=[];try{for(const p of cart){const {data,error}=await db.rpc('create_customer_order',{p_product_id:p.id,p_customer_name:user.user_metadata?.full_name||user.email,p_customer_email:user.email,p_customer_phone:phone,p_customer_notes:$('notes').value.trim()||null});if(error)throw error;if(!data||!data.length)throw new Error('An order could not be confirmed.');completed.push({name:p.name,number:data[0].order_number});try {
-  const { data: emailData, error: emailError } =
-    await db.functions.invoke('send-order-email', {
-      body: { order_id: data[0].order_id }
-    });
 
-  if (emailError) {
-    let detail = emailError.message || 'Unknown email error';
-    try {
-      const responseBody = await emailError.context?.json();
-      if (responseBody?.error) {
-        detail = responseBody.error;
-        if (responseBody.details) detail += ' — ' + JSON.stringify(responseBody.details);
-      }
-    } catch (_) {}
-    console.error('send-order-email failed:', emailError, detail);
-    completed[completed.length - 1].emailError = detail;
-  } else if (emailData?.error) {
-    console.error('send-order-email returned an error:', emailData);
-    completed[completed.length - 1].emailError = emailData.error;
-  } else {
-    console.log('send-order-email- result:', emailData);
-  }
-} catch (emailError) {
-  console.error('send-order-email exception:', emailError);
-  completed[completed.length - 1].emailError =
-    emailError?.message || 'Unknown email error';
-}}cart=[];renderCart();const emailIssues = completed.filter(x => x.emailError);
-$('message').innerHTML = '<div class="msg">Your order has been submitted successfully. You can follow it in your client dashboard.' +
-  (emailIssues.length
-    ? '<br><br><strong>Admin email could not be sent:</strong><br>' +
-      emailIssues.map(x => esc(x.number) + ': ' + esc(x.emailError)).join('<br>') +
-      '<br><br>Your order is still saved. Please do not submit it again.'
-    : '<br><br>The admin email was accepted successfully.') +
-  '</div>';
-if (!emailIssues.length) setTimeout(() => location.href = 'portal.html', 1800);}catch(e){$('message').innerHTML=`<div class="msg">${esc(e.message)}${completed.length?`<br>Already submitted: ${completed.map(x=>esc(x.name)).join(', ')}. Please check your Orders before trying again.`:''}</div>`}finally{btn.disabled=!cart.length;btn.textContent='Order Now'}};
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F5EF">
+<title>Shop | WebWinkel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+--paper:#F7F5EF;
+--panel:#FFFEFB;
+--cream:#EAE6DC;
+--olive:#626C52;
+--sage:#89927B;
+--ink:#30312D;
+--muted:#77786F;
+--line:#DDD8CC
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--paper);color:var(--ink);
+font:15px/1.6 'DM Sans',sans-serif
+}
+.wrap{width:min(1160px,92%);margin:auto}
+header{
+position:sticky;top:0;background:#F7F5EFed;
+border-bottom:1px solid var(--line);z-index:5
+}
+.bar{
+display:flex;align-items:center;justify-content:space-between;
+padding:14px 0;gap:12px
+}
+.menu{
+font-size:22px;border:0;background:transparent;
+color:var(--ink);cursor:pointer
+}
+.drawer{
+display:none;padding:10px 0 18px;
+border-top:1px solid var(--line)
+}
+.drawer.open{display:flex;gap:16px;flex-wrap:wrap}
+.drawer a{color:var(--ink);text-decoration:none}
+.hero{padding:42px 0 20px}
+.eyebrow{
+font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--olive);font-weight:700
+}
+.hero h1{
+font:clamp(38px,6vw,58px)/1.05 Fraunces,serif;
+margin:10px 0
+}
+.muted{color:var(--muted)}
+.layout{
+display:grid;grid-template-columns:minmax(0,1fr) 320px;
+gap:22px;align-items:start
+}
+.products{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:16px
+}
+.card{
+background:var(--panel);border:1px solid var(--line);
+border-radius:18px;padding:18px;
+box-shadow:0 8px 28px #30312d0a
+}
+.product img{
+width:100%;height:165px;object-fit:cover;
+border-radius:12px;background:var(--cream)
+}
+.product h2{font:24px Fraunces,serif;margin:13px 0 5px}
+.price{font-size:22px;font-weight:700;color:var(--olive);margin:10px 0}
+.features{padding-left:20px;color:var(--muted);font-size:13px}
+.btn{
+border:0;border-radius:999px;background:var(--olive);
+color:white;padding:11px 16px;font-weight:700;cursor:pointer
+}
+.btn:disabled{opacity:.5}
+.cart{position:sticky;top:82px}
+.cart h2{font:26px Fraunces,serif;margin:0}
+.cartline{
+display:flex;justify-content:space-between;gap:10px;
+padding:12px 0;border-bottom:1px solid var(--line)
+}
+.cartline button{
+border:0;background:none;color:#9a5148;cursor:pointer
+}
+.total{
+display:flex;justify-content:space-between;
+font-weight:800;font-size:19px;padding:16px 0
+}
+.field{margin:12px 0}
+.field label{
+display:block;font-size:12px;margin-bottom:5px;color:var(--muted)
+}
+input,textarea{
+width:100%;padding:11px 12px;border:1px solid var(--line);
+border-radius:11px;background:#fffefa;font:inherit;color:var(--ink)
+}
+.msg{
+margin:12px 0;padding:12px;border-radius:12px;
+background:var(--cream);overflow-wrap:anywhere
+}
+.empty{color:var(--muted);padding:15px 0}
+.mobile-cart{display:none}
+@media(max-width:820px){
+.layout{grid-template-columns:1fr}
+.cart{position:static}
+.mobile-cart{display:inline-flex}
+.hero{padding-top:30px}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="wrap bar">
+<button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
+<strong>Shop</strong>
+<button class="btn mobile-cart"
+onclick="document.getElementById('cartPanel').scrollIntoView({behavior:'smooth'})">
+Cart (<span id="cartCountTop">0</span>)
+</button>
+</div>
+<nav class="wrap drawer" id="drawer">
+<a href="portal.html">Dashboard</a>
+<a href="shop.html">Shop</a>
+<a href="notifications.html">Notifications</a>
+<a href="proof-of-payment.html">Proof of Payment</a>
+<a href="../index.html">Main website</a>
+<a href="#" id="signout">Sign out</a>
+</nav>
+</header>
+
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">Web packages</div>
+<h1>Find the right package for your next step.</h1>
+<p class="muted">Choose from the packages currently available in the WebWinkel shop.</p>
+</section>
+
+<div class="layout">
+<section>
+<div id="products" class="products">
+<div class="empty">Loading available packages…</div>
+</div>
+</section>
+
+<aside class="card cart" id="cartPanel">
+<h2>Your cart</h2>
+<p class="muted">Review your selected packages before ordering.</p>
+<div id="cartItems" class="empty">Your cart is empty.</div>
+<div class="total">
+<span>Total</span>
+<span id="cartTotal">R 0.00</span>
+</div>
+
+<div class="field">
+<label for="phone">Contact number</label>
+<input id="phone" type="tel" autocomplete="tel" placeholder="Your phone number" required>
+</div>
+
+<div class="field">
+<label for="notes">Order notes (optional)</label>
+<textarea id="notes" rows="3" placeholder="Anything we should know?"></textarea>
+</div>
+
+<button class="btn" id="orderBtn" style="width:100%" disabled>
+Order Now
+</button>
+<div id="message" aria-live="polite"></div>
+</aside>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const db = window.supabase.createClient(
+'https://xwosloizolfwaihmumbl.supabase.co',
+'sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI'
+);
+
+const $ = id => document.getElementById(id);
+
+let user = null;
+let products = [];
+let cart = [];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+
+const money = n => 'R ' + Number(n || 0).toLocaleString('en-ZA',{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+});
+
+$('menuBtn').onclick = () => $('drawer').classList.toggle('open');
+
+$('signout').onclick = async e => {
+e.preventDefault();
+await db.auth.signOut();
+location.href = 'login.html';
+};
+
+async function init(){
+
+const {data:{user:u},error:userError} = await db.auth.getUser();
+
+if(userError || !u){
+location.href = 'login.html?next=' + encodeURIComponent('shop.html' + location.search);
+return;
+}
+
+user = u;
+$('phone').value = u.user_metadata?.phone || '';
+
+const {data,error} = await db
+.from('products')
+.select('id,name,description,price,currency,features,image_url')
+.eq('is_active',true)
+.order('sort_order');
+
+if(error){
+$('products').textContent = 'Could not load packages: ' + error.message;
+return;
+}
+
+products = data || [];
+
+$('products').innerHTML = products.length
+? products.map(p => `
+<article class="card product">
+${p.image_url
+? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`
+: ''}
+<h2>${esc(p.name)}</h2>
+<p class="muted">${esc(p.description || '')}</p>
+<div class="price">${money(p.price)}</div>
+${Array.isArray(p.features) && p.features.length
+? `<ul class="features">
+${p.features.map(f => `<li>${esc(typeof f === 'string' ? f : f.name || f.title || '')}</li>`).join('')}
+</ul>`
+: ''}
+<button class="btn" onclick="addToCart('${esc(p.id)}')">Add to Cart</button>
+</article>
+`).join('')
+: '<div class="empty">No packages are available right now.</div>';
+
+const selectedProduct = new URLSearchParams(location.search).get('product');
+
+if(selectedProduct) addToCart(selectedProduct);
+}
+
+window.addToCart = id => {
+const p = products.find(x => x.id === id);
+if(!p) return;
+
+const old = cart.find(x => x.id === id);
+
+if(old) old.qty++;
+else cart.push({...p,qty:1});
+
+renderCart();
+};
+
+window.removeCart = id => {
+cart = cart.filter(x => x.id !== id);
+renderCart();
+};
+
+function renderCart(){
+
+$('cartCountTop').textContent = cart.reduce((a,x) => a + x.qty,0);
+
+$('cartItems').innerHTML = cart.length
+? cart.map(x => `
+<div class="cartline">
+<div>
+<b>${esc(x.name)}</b>
+<div class="muted">${x.qty} × ${money(x.price)}</div>
+</div>
+<div>
+<b>${money(x.price * x.qty)}</b><br>
+<button onclick="removeCart('${esc(x.id)}')">Remove</button>
+</div>
+</div>
+`).join('')
+: '<div class="empty">Your cart is empty.</div>';
+
+$('cartTotal').textContent = money(
+cart.reduce((a,x) => a + x.price * x.qty,0)
+);
+
+$('orderBtn').disabled = !cart.length;
+}
+
+/* Send admin email using the signed-in customer's session */
+async function sendAdminOrderEmail(orderId){
+
+const {data:sessionData,error:sessionError} =
+await db.auth.getSession();
+
+if(sessionError) throw sessionError;
+
+const session = sessionData?.session;
+
+if(!session?.access_token){
+throw new Error('Customer session is missing. Please sign in again.');
+}
+
+const {data:emailData,error:emailError} =
+await db.functions.invoke('send-order-email',{
+body:{order_id:orderId},
+headers:{
+Authorization:`Bearer ${session.access_token}`
+}
+});
+
+if(emailError){
+
+let detail = emailError.message || 'Unknown email error';
+
+try{
+const responseBody = await emailError.context?.json();
+
+if(responseBody?.error){
+detail = responseBody.error;
+
+if(responseBody.details){
+detail += ' — ' + JSON.stringify(responseBody.details);
+}
+}
+}catch(_){}
+
+throw new Error(detail);
+}
+
+if(emailData?.error){
+throw new Error(emailData.error);
+}
+
+return emailData;
+}
+
+/* Submit order */
+$('orderBtn').onclick = async () => {
+
+if(!cart.length || !user) return;
+
+const phone = $('phone').value.trim();
+
+if(!phone){
+$('message').innerHTML =
+'<div class="msg">Please enter your contact number.</div>';
+return;
+}
+
+const btn = $('orderBtn');
+
+btn.disabled = true;
+btn.textContent = 'Submitting order…';
+$('message').innerHTML = '';
+
+let completed = [];
+
+try{
+
+for(const p of cart){
+
+const {data,error} = await db.rpc('create_customer_order',{
+p_product_id:p.id,
+p_customer_name:user.user_metadata?.full_name || user.email,
+p_customer_email:user.email,
+p_customer_phone:phone,
+p_customer_notes:$('notes').value.trim() || null
+});
+
+if(error) throw error;
+
+if(!data || !data.length){
+throw new Error('An order could not be confirmed.');
+}
+
+completed.push({
+name:p.name,
+number:data[0].order_number,
+emailError:null
+});
+
+/* Email failure does not cancel the saved order */
+try{
+
+await sendAdminOrderEmail(data[0].order_id);
+
+console.log('Admin order email request completed.');
+
+}catch(emailError){
+
+console.error('send-order-email failed:',emailError);
+
+completed[completed.length - 1].emailError =
+emailError?.message || 'Unknown email error';
+}
+
+}
+
+cart = [];
+renderCart();
+
+const emailIssues = completed.filter(x => x.emailError);
+
+$('message').innerHTML =
+'<div class="msg">' +
+'Your order has been submitted successfully. You can follow it in your client dashboard.' +
+
+(emailIssues.length
+? '<br><br><strong>Admin email could not be sent:</strong><br>' +
+emailIssues.map(x =>
+esc(x.number) + ': ' + esc(x.emailError)
+).join('<br>') +
+'<br><br>Your order is still saved. Please do not submit it again.'
+: '<br><br>The admin email request completed successfully.'
+) +
+'</div>';
+
+if(!emailIssues.length){
+setTimeout(() => location.href = 'portal.html',1800);
+}
+
+}catch(e){
+
+$('message').innerHTML =
+`<div class="msg">${esc(e.message)}${
+completed.length
+? `<br>Already submitted: ${completed.map(x => esc(x.name)).join(', ')}. Please check your Orders before trying again.`
+: ''
+}</div>`;
+
+}finally{
+
+btn.disabled = !cart.length;
+btn.textContent = 'Order Now';
+
+}
+};
+
 init();
-</script></body></html>
+</script>
+</body>
+</html>
