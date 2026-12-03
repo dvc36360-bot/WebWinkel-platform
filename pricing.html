@@ -246,40 +246,72 @@ h1{
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL='https://xwosloizolfwaihmumbl.supabase.co';
 const SUPABASE_KEY='sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-document.getElementById('year').textContent=new Date().getFullYear();
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+document.getElementById('year').textContent=
+ new Date().getFullYear();
 
 const host=document.getElementById('packages');
 const debug=document.getElementById('debug');
 
 function esc(v){
  return String(v??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;',
-  '"':'&quot;',"'":'&#39;'
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
  }[c]));
+}
+
+/* Flexible package price display */
+function displayPrice(p){
+ const label=String(p.price_label||'').trim();
+
+ if(label){
+  // If admin already entered R, do not add another R.
+  if(/^R\s*/i.test(label)){
+   return label;
+  }
+
+  // Text prices such as Depends or Contact us.
+  return 'R '+label;
+ }
+
+ // Normal numeric package prices.
+ return 'R '+Number(p.price||0).toLocaleString('en-ZA',{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
 }
 
 async function loadPackages(){
  try{
   const {data,error}=await db
    .from('products')
-   .select('id,name,slug,description,price,currency,features,image_url')
+   .select('id,name,slug,description,price,price_label,currency,features,image_url')
    .eq('is_active',true)
    .order('sort_order',{ascending:true});
 
   if(error)throw error;
 
   if(!data||data.length===0){
-   host.innerHTML='<div class="notice">No packages are available yet.</div>';
+   host.innerHTML=
+    '<div class="notice">No packages are available yet.</div>';
    return;
   }
 
   host.innerHTML=data.map(p=>{
    const features=Array.isArray(p.features)?p.features:[];
+
    const image=p.image_url
     ?`<img class="package-image" src="${esc(p.image_url)}" alt="${esc(p.name)}">`
     :'<div class="placeholder">Package image coming soon</div>';
@@ -287,20 +319,40 @@ async function loadPackages(){
    return `
     <article class="card">
      ${image}
+
      <span class="tag">Website package</span>
+
      <h2>${esc(p.name)}</h2>
-     <div class="price">${esc(p.currency||'ZAR')} ${Number(p.price).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
-     <p class="description">${esc(p.description||'Website package')}</p>
-     ${features.length?`<ul>${features.map(f=>`<li>${esc(typeof f==='string'?f:(f.name||f.title||''))}</li>`).join('')}</ul>`:''}
-     <a class="btn" href="order.html?product=${encodeURIComponent(p.id)}">Choose Package</a>
-    </article>`;
+
+     <div class="price">${esc(displayPrice(p))}</div>
+
+     <p class="description">
+      ${esc(p.description||'Website package')}
+     </p>
+
+     ${features.length?`
+      <ul>
+       ${features.map(f=>`
+        <li>${esc(typeof f==='string'?f:(f.name||f.title||''))}</li>
+       `).join('')}
+      </ul>
+     `:''}
+
+     <a class="btn" href="order.html?product=${encodeURIComponent(p.id)}">
+      Choose Package
+     </a>
+    </article>
+   `;
   }).join('');
 
   debug.hidden=true;
 
  }catch(error){
   console.error('Pricing error:',error);
-  host.innerHTML='<div class="notice error">Could not display packages.</div>';
+
+  host.innerHTML=
+   '<div class="notice error">Could not display packages.</div>';
+
   debug.hidden=false;
   debug.textContent='Technical error: '+error.message;
  }
@@ -308,5 +360,6 @@ async function loadPackages(){
 
 loadPackages();
 </script>
+
 </body>
 </html>
