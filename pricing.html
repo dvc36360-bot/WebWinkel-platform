@@ -1,0 +1,312 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F5EF">
+<title>Pricing | WebWinkel</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#F7F5EF;
+ --paper:#FFFEFB;
+ --panel:#EAE6DC;
+ --text:#30352C;
+ --muted:#77786F;
+ --olive:#626C52;
+ --olive-dark:#4F5942;
+ --sage:#A5B39A;
+ --sand:#E8DFCE;
+ --line:#DDD8CC;
+ --shadow:0 16px 45px rgba(48,53,44,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font:15px/1.7 'DM Sans',Arial,sans-serif;
+}
+a{color:inherit}
+.wrap{width:min(1160px,91%);margin:auto}
+
+.nav{
+ position:sticky;top:0;z-index:10;
+ background:rgba(247,245,239,.94);
+ backdrop-filter:blur(14px);
+ border-bottom:1px solid var(--line);
+}
+.navin{
+ min-height:76px;
+ display:flex;align-items:center;
+ justify-content:space-between;gap:22px;
+}
+.brand{
+ font-size:25px;font-weight:800;
+ text-decoration:none;letter-spacing:-1.2px;
+}
+.brand span{color:var(--olive)}
+.links{display:flex;gap:25px;flex-wrap:wrap}
+.links a{
+ text-decoration:none;color:var(--muted);
+ font-size:13px;font-weight:700;
+ transition:.2s;
+}
+.links a:hover,.links a.active{color:var(--olive)}
+
+.section{padding:76px 0 55px}
+.intro{max-width:760px}
+.eyebrow{
+ display:inline-flex;align-items:center;gap:10px;
+ color:var(--olive);font-size:11px;
+ font-weight:800;letter-spacing:2.5px;
+ text-transform:uppercase;
+}
+.eyebrow:before{
+ content:"";width:27px;height:1px;background:var(--sage);
+}
+h1,h2,h3{
+ font-family:'Fraunces',Georgia,serif;
+ letter-spacing:-1.4px;
+}
+h1{
+ font-size:clamp(43px,7vw,76px);
+ line-height:1.04;margin:19px 0 16px;
+ font-weight:600;
+}
+.intro p{
+ color:var(--muted);font-size:16px;
+ max-width:590px;margin:0;
+}
+.intro-bottom{
+ display:flex;align-items:center;gap:12px;
+ margin-top:25px;color:var(--muted);
+ font-size:12px;font-weight:700;
+}
+.intro-bottom span{
+ width:8px;height:8px;border-radius:50%;
+ background:var(--sage);
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+ gap:23px;margin-top:45px;
+ align-items:stretch;
+}
+.card{
+ display:flex;flex-direction:column;
+ min-width:0;padding:17px;
+ background:var(--paper);
+ border:1px solid var(--line);
+ border-radius:23px;
+ box-shadow:var(--shadow);
+ transition:transform .25s,box-shadow .25s;
+}
+.card:hover{
+ transform:translateY(-5px);
+ box-shadow:0 22px 55px rgba(48,53,44,.11);
+}
+.package-image,.placeholder{
+ width:100%;height:205px;
+ border-radius:15px;margin-bottom:20px;
+}
+.package-image{object-fit:cover;background:var(--panel)}
+.placeholder{
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,var(--panel),var(--sand));
+ color:var(--olive);font-size:13px;
+ font-weight:700;text-align:center;
+}
+.tag{
+ display:inline-flex;align-self:flex-start;
+ background:#EEF0E8;color:var(--olive);
+ border:1px solid #DCE2D3;
+ border-radius:30px;padding:6px 12px;
+ font-size:10px;font-weight:800;
+ letter-spacing:1px;text-transform:uppercase;
+}
+.card h2{
+ font-size:29px;line-height:1.15;
+ margin:17px 0 8px;
+}
+.price{
+ color:var(--olive);
+ font-size:30px;font-weight:800;
+ letter-spacing:-1px;margin:8px 0;
+ overflow-wrap:anywhere;
+}
+.description{
+ color:var(--muted);font-size:13px;
+ min-height:44px;margin:0 0 12px;
+}
+.card ul{
+ list-style:none;padding:0;margin:8px 0 24px;
+ color:var(--muted);font-size:13px;
+}
+.card li{
+ position:relative;padding-left:22px;margin:10px 0;
+}
+.card li:before{
+ content:"✓";position:absolute;left:0;
+ color:var(--olive);font-weight:900;
+}
+.btn{
+ display:block;margin-top:auto;
+ padding:14px 17px;text-align:center;
+ background:var(--olive);color:white;
+ border-radius:50px;text-decoration:none;
+ font-size:13px;font-weight:800;
+ transition:.2s;
+}
+.btn:hover{background:var(--olive-dark);transform:translateY(-2px)}
+
+.notice{
+ padding:19px 22px;
+ border:1px solid var(--line);
+ background:var(--paper);
+ border-radius:15px;
+ color:var(--muted);
+ margin-top:25px;
+}
+.error{border-color:#D9B5AD;color:#9D5147}
+.footer{
+ margin-top:65px;padding:30px 0;
+ border-top:1px solid var(--line);
+ color:var(--muted);font-size:12px;
+}
+.footerin{
+ display:flex;justify-content:space-between;
+ gap:15px;flex-wrap:wrap;
+}
+
+@media(max-width:700px){
+ .navin{padding:14px 0;align-items:flex-start;flex-direction:column;gap:10px}
+ .links{gap:15px}
+ .links a{font-size:12px}
+ .section{padding:48px 0 35px}
+ .grid{grid-template-columns:1fr;gap:17px;margin-top:30px}
+ .card{padding:14px}
+ .package-image,.placeholder{height:190px}
+ .card h2{font-size:27px}
+ .footerin{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header class="nav">
+ <div class="wrap navin">
+  <a class="brand" href="index.html">Web<span>Winkel</span></a>
+  <nav class="links">
+   <a href="index.html">Home</a>
+   <a class="active" href="pricing.html">Pricing</a>
+   <a href="portfolio.html">Portfolio</a>
+   <a href="my-website.html">My Website</a>
+   <a href="notifications.html">Notifications</a>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="section">
+  <div class="intro">
+   <div class="eyebrow">Simple and transparent</div>
+   <h1>Find the right<br>website package.</h1>
+   <p>
+    Thoughtfully built websites for businesses ready to grow.
+    Explore our packages and choose the one that fits your next step.
+   </p>
+   <div class="intro-bottom">
+    <span></span>
+    Quality web design · Built in South Africa
+   </div>
+  </div>
+
+  <div id="packages" class="grid">
+   <div class="notice">Loading packages...</div>
+  </div>
+
+  <div id="debug" class="notice error" hidden></div>
+ </section>
+</main>
+
+<footer class="footer">
+ <div class="wrap footerin">
+  <span>© <span id="year"></span> WebWinkel</span>
+  <span>Thoughtfully designed. Professionally built.</span>
+ </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://xwosloizolfwaihmumbl.supabase.co';
+const SUPABASE_KEY='sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+document.getElementById('year').textContent=new Date().getFullYear();
+
+const host=document.getElementById('packages');
+const debug=document.getElementById('debug');
+
+function esc(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+async function loadPackages(){
+ try{
+  const {data,error}=await db
+   .from('products')
+   .select('id,name,slug,description,price,currency,features,image_url')
+   .eq('is_active',true)
+   .order('sort_order',{ascending:true});
+
+  if(error)throw error;
+
+  if(!data||data.length===0){
+   host.innerHTML='<div class="notice">No packages are available yet.</div>';
+   return;
+  }
+
+  host.innerHTML=data.map(p=>{
+   const features=Array.isArray(p.features)?p.features:[];
+   const image=p.image_url
+    ?`<img class="package-image" src="${esc(p.image_url)}" alt="${esc(p.name)}">`
+    :'<div class="placeholder">Package image coming soon</div>';
+
+   return `
+    <article class="card">
+     ${image}
+     <span class="tag">Website package</span>
+     <h2>${esc(p.name)}</h2>
+     <div class="price">${esc(p.currency||'ZAR')} ${Number(p.price).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+     <p class="description">${esc(p.description||'Website package')}</p>
+     ${features.length?`<ul>${features.map(f=>`<li>${esc(typeof f==='string'?f:(f.name||f.title||''))}</li>`).join('')}</ul>`:''}
+     <a class="btn" href="order.html?product=${encodeURIComponent(p.id)}">Choose Package</a>
+    </article>`;
+  }).join('');
+
+  debug.hidden=true;
+
+ }catch(error){
+  console.error('Pricing error:',error);
+  host.innerHTML='<div class="notice error">Could not display packages.</div>';
+  debug.hidden=false;
+  debug.textContent='Technical error: '+error.message;
+ }
+}
+
+loadPackages();
+</script>
+</body>
+</html>
