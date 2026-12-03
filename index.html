@@ -499,6 +499,20 @@ links.querySelectorAll('a').forEach(link=>{
   menu.textContent='☰';
  });
 });
+ // WebWinkel PWA installation
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+
+  console.log('WebWinkel can be installed.');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  console.log('WebWinkel installed successfully.');
+});
 </script>
 
 </body>
