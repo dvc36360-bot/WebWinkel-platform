@@ -183,6 +183,7 @@ border-radius:12px;
 background:var(--cream);
 overflow-wrap:anywhere;
 white-space:pre-wrap;
+font-size:13px;
 }
 .empty{
 color:var(--muted);
@@ -290,9 +291,15 @@ Ready to test the existing order.
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+const SUPABASE_URL =
+'https://xwosloizolfwaihmumbl.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI';
+
 const db = window.supabase.createClient(
-'https://xwosloizolfwaihmumbl.supabase.co',
-'sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI'
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
 const $ = id => document.getElementById(id);
@@ -430,7 +437,7 @@ cart.reduce((a,x) => a + x.price * x.qty,0)
 $('orderBtn').disabled = !cart.length;
 }
 
-/* Detailed email error diagnostics */
+/* Direct Edge Function request with diagnostics */
 async function sendAdminOrderEmail(orderId){
 
 const {data:sessionData,error:sessionError} =
@@ -446,65 +453,71 @@ throw new Error(
 );
 }
 
-const {data,error} = await db.functions.invoke(
-'send-order-email',
-{
-body:{order_id:orderId},
-headers:{
-Authorization:`Bearer ${session.access_token}`
-}
-}
-);
+const url =
+SUPABASE_URL + '/functions/v1/send-order-email';
 
-if(error){
-
-console.error('FULL EMAIL ERROR:',error);
-
-let details = [
-'Error name: ' + (error.name || 'Unknown'),
-'Error message: ' + (error.message || 'Unknown')
-];
-
-if(error.context){
-
-if(error.context.status){
-details.push('HTTP status: ' + error.context.status);
-}
-
-if(typeof error.context.clone === 'function'){
+let response;
 
 try{
-const responseText =
-await error.context.clone().text();
 
-if(responseText){
-details.push('Server response: ' + responseText);
-}
-}catch(readError){
-console.warn('Could not read error response:',readError);
-}
+response = await fetch(url,{
+method:'POST',
+headers:{
+'Authorization':'Bearer ' + session.access_token,
+'apikey':SUPABASE_KEY,
+'Content-Type':'application/json'
+},
+body:JSON.stringify({
+order_id:orderId
+})
+});
 
-}
-}
+}catch(networkError){
 
-if(error.cause){
-details.push('Cause: ' +
-(error.cause.message || String(error.cause)));
-}
+console.error('EDGE FUNCTION NETWORK ERROR:',networkError);
 
-throw new Error(details.join('\n'));
-}
-
-if(data?.error){
 throw new Error(
-'Function returned an error: ' + data.error
+'Browser could not reach Supabase. ' +
+(networkError.message || 'Network or CORS error.')
+);
+
+}
+
+const responseText = await response.text();
+
+let responseData;
+
+try{
+responseData = responseText
+? JSON.parse(responseText)
+: {};
+}catch(parseError){
+responseData = {raw_response:responseText};
+}
+
+if(!response.ok){
+
+console.error('EDGE FUNCTION HTTP ERROR:',{
+status:response.status,
+response:responseData
+});
+
+throw new Error(
+'HTTP ' + response.status + ': ' +
+JSON.stringify(responseData)
 );
 }
 
-return data;
+if(responseData?.error){
+throw new Error(
+'Function error: ' + responseData.error
+);
 }
 
-/* Temporary test: existing order only */
+return responseData;
+}
+
+/* Test existing order only */
 $('testEmailBtn').onclick = async () => {
 
 const btn = $('testEmailBtn');
@@ -530,7 +543,7 @@ throw new Error(
 }
 
 result.textContent =
-'Testing existing order: WW-20261203-FF8EEFD4...';
+'Sending request to Supabase...';
 
 const response =
 await sendAdminOrderEmail(TEST_ORDER_ID);
@@ -538,7 +551,7 @@ await sendAdminOrderEmail(TEST_ORDER_ID);
 console.log('EMAIL TEST RESPONSE:',response);
 
 result.textContent =
-'FUNCTION RESPONSE:\n' +
+'SUCCESS\n\n' +
 JSON.stringify(response,null,2);
 
 }catch(error){
