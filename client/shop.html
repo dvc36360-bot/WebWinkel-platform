@@ -1,11 +1,12 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F7F5EF">
 <title>Shop | WebWinkel</title>
+
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 
 <style>
@@ -17,97 +18,176 @@
 --sage:#89927B;
 --ink:#30312D;
 --muted:#77786F;
---line:#DDD8CC
+--line:#DDD8CC;
 }
 *{box-sizing:border-box}
 body{
-margin:0;background:var(--paper);color:var(--ink);
-font:15px/1.6 'DM Sans',sans-serif
+margin:0;
+background:var(--paper);
+color:var(--ink);
+font:15px/1.6 'DM Sans',sans-serif;
 }
 .wrap{width:min(1160px,92%);margin:auto}
 header{
-position:sticky;top:0;background:#F7F5EFed;
-border-bottom:1px solid var(--line);z-index:5
+position:sticky;
+top:0;
+background:#F7F5EFed;
+border-bottom:1px solid var(--line);
+z-index:5;
 }
 .bar{
-display:flex;align-items:center;justify-content:space-between;
-padding:14px 0;gap:12px
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:14px 0;
+gap:12px;
 }
 .menu{
-font-size:22px;border:0;background:transparent;
-color:var(--ink);cursor:pointer
+font-size:22px;
+border:0;
+background:transparent;
+color:var(--ink);
+cursor:pointer;
 }
 .drawer{
-display:none;padding:10px 0 18px;
-border-top:1px solid var(--line)
+display:none;
+padding:10px 0 18px;
+border-top:1px solid var(--line);
 }
-.drawer.open{display:flex;gap:16px;flex-wrap:wrap}
-.drawer a{color:var(--ink);text-decoration:none}
+.drawer.open{
+display:flex;
+gap:16px;
+flex-wrap:wrap;
+}
+.drawer a{
+color:var(--ink);
+text-decoration:none;
+}
 .hero{padding:42px 0 20px}
 .eyebrow{
-font-size:11px;letter-spacing:.18em;text-transform:uppercase;
-color:var(--olive);font-weight:700
+font-size:11px;
+letter-spacing:.18em;
+text-transform:uppercase;
+color:var(--olive);
+font-weight:700;
 }
 .hero h1{
 font:clamp(38px,6vw,58px)/1.05 Fraunces,serif;
-margin:10px 0
+margin:10px 0;
 }
 .muted{color:var(--muted)}
 .layout{
-display:grid;grid-template-columns:minmax(0,1fr) 320px;
-gap:22px;align-items:start
+display:grid;
+grid-template-columns:minmax(0,1fr) 320px;
+gap:22px;
+align-items:start;
 }
 .products{
-display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-gap:16px
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:16px;
 }
 .card{
-background:var(--panel);border:1px solid var(--line);
-border-radius:18px;padding:18px;
-box-shadow:0 8px 28px #30312d0a
+background:var(--panel);
+border:1px solid var(--line);
+border-radius:18px;
+padding:18px;
+box-shadow:0 8px 28px #30312d0a;
 }
 .product img{
-width:100%;height:165px;object-fit:cover;
-border-radius:12px;background:var(--cream)
+width:100%;
+height:165px;
+object-fit:cover;
+border-radius:12px;
+background:var(--cream);
 }
-.product h2{font:24px Fraunces,serif;margin:13px 0 5px}
-.price{font-size:22px;font-weight:700;color:var(--olive);margin:10px 0}
-.features{padding-left:20px;color:var(--muted);font-size:13px}
+.product h2{
+font:24px Fraunces,serif;
+margin:13px 0 5px;
+}
+.price{
+font-size:22px;
+font-weight:700;
+color:var(--olive);
+margin:10px 0;
+}
+.features{
+padding-left:20px;
+color:var(--muted);
+font-size:13px;
+}
 .btn{
-border:0;border-radius:999px;background:var(--olive);
-color:white;padding:11px 16px;font-weight:700;cursor:pointer
+border:0;
+border-radius:999px;
+background:var(--olive);
+color:white;
+padding:11px 16px;
+font-weight:700;
+cursor:pointer;
 }
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .test-btn{
-background:var(--cream);color:var(--ink);
-border:1px solid var(--line);margin-top:10px
+background:var(--cream);
+color:var(--ink);
+border:1px solid var(--line);
+margin-top:10px;
 }
-.cart{position:sticky;top:82px}
-.cart h2{font:26px Fraunces,serif;margin:0}
+.cart{
+position:sticky;
+top:82px;
+}
+.cart h2{
+font:26px Fraunces,serif;
+margin:0;
+}
 .cartline{
-display:flex;justify-content:space-between;gap:10px;
-padding:12px 0;border-bottom:1px solid var(--line)
+display:flex;
+justify-content:space-between;
+gap:10px;
+padding:12px 0;
+border-bottom:1px solid var(--line);
 }
 .cartline button{
-border:0;background:none;color:#9a5148;cursor:pointer
+border:0;
+background:none;
+color:#9a5148;
+cursor:pointer;
 }
 .total{
-display:flex;justify-content:space-between;
-font-weight:800;font-size:19px;padding:16px 0
+display:flex;
+justify-content:space-between;
+font-weight:800;
+font-size:19px;
+padding:16px 0;
 }
 .field{margin:12px 0}
 .field label{
-display:block;font-size:12px;margin-bottom:5px;color:var(--muted)
+display:block;
+font-size:12px;
+margin-bottom:5px;
+color:var(--muted);
 }
 input,textarea{
-width:100%;padding:11px 12px;border:1px solid var(--line);
-border-radius:11px;background:#fffefa;font:inherit;color:var(--ink)
+width:100%;
+padding:11px 12px;
+border:1px solid var(--line);
+border-radius:11px;
+background:#fffefa;
+font:inherit;
+color:var(--ink);
 }
 .msg{
-margin:12px 0;padding:12px;border-radius:12px;
-background:var(--cream);overflow-wrap:anywhere
+margin:12px 0;
+padding:12px;
+border-radius:12px;
+background:var(--cream);
+overflow-wrap:anywhere;
+white-space:pre-wrap;
 }
-.empty{color:var(--muted);padding:15px 0}
+.empty{
+color:var(--muted);
+padding:15px 0;
+}
 .mobile-cart{display:none}
 @media(max-width:820px){
 .layout{grid-template-columns:1fr}
@@ -119,6 +199,7 @@ background:var(--cream);overflow-wrap:anywhere
 </head>
 
 <body>
+
 <header>
 <div class="wrap bar">
 <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
@@ -144,7 +225,9 @@ Cart (<span id="cartCountTop">0</span>)
 <section class="hero">
 <div class="eyebrow">Web packages</div>
 <h1>Find the right package for your next step.</h1>
-<p class="muted">Choose from the packages currently available in the WebWinkel shop.</p>
+<p class="muted">
+Choose from the packages currently available in the WebWinkel shop.
+</p>
 </section>
 
 <div class="layout">
@@ -189,7 +272,7 @@ Order Now
 
 <h2 style="font-size:21px">Email diagnostics</h2>
 <p class="muted">
-Test the existing WebWinkel order email without creating another order.
+Test the existing order email without creating another order.
 </p>
 
 <button class="btn test-btn" id="testEmailBtn" style="width:100%">
@@ -218,7 +301,8 @@ let user = null;
 let products = [];
 let cart = [];
 
-const TEST_ORDER_ID = 'ff8eefd4-9efd-4307-a8d2-ce47aedbf38c';
+const TEST_ORDER_ID =
+'ff8eefd4-9efd-4307-a8d2-ce47aedbf38c';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({
 '&':'&amp;',
@@ -242,10 +326,11 @@ await db.auth.signOut();
 location.href = 'login.html';
 };
 
-/* Load authenticated customer and products */
+/* Load customer and products */
 async function init(){
 
-const {data:{user:u},error:userError} = await db.auth.getUser();
+const {data:{user:u},error:userError} =
+await db.auth.getUser();
 
 if(userError || !u){
 location.href = 'login.html?next=' +
@@ -301,6 +386,7 @@ if(selectedProduct) addToCart(selectedProduct);
 
 /* Cart */
 window.addToCart = id => {
+
 const p = products.find(x => x.id === id);
 if(!p) return;
 
@@ -344,7 +430,7 @@ cart.reduce((a,x) => a + x.price * x.qty,0)
 $('orderBtn').disabled = !cart.length;
 }
 
-/* Shared email function */
+/* Detailed email error diagnostics */
 async function sendAdminOrderEmail(orderId){
 
 const {data:sessionData,error:sessionError} =
@@ -355,7 +441,9 @@ if(sessionError) throw sessionError;
 const session = sessionData?.session;
 
 if(!session?.access_token){
-throw new Error('No active customer session. Please sign in again.');
+throw new Error(
+'No active customer session. Please sign in again.'
+);
 }
 
 const {data,error} = await db.functions.invoke(
@@ -370,31 +458,53 @@ Authorization:`Bearer ${session.access_token}`
 
 if(error){
 
-let detail = error.message || 'Unknown email error';
+console.error('FULL EMAIL ERROR:',error);
+
+let details = [
+'Error name: ' + (error.name || 'Unknown'),
+'Error message: ' + (error.message || 'Unknown')
+];
+
+if(error.context){
+
+if(error.context.status){
+details.push('HTTP status: ' + error.context.status);
+}
+
+if(typeof error.context.clone === 'function'){
 
 try{
-const responseBody = await error.context?.json();
+const responseText =
+await error.context.clone().text();
 
-if(responseBody?.error){
-detail = responseBody.error;
+if(responseText){
+details.push('Server response: ' + responseText);
+}
+}catch(readError){
+console.warn('Could not read error response:',readError);
+}
 
-if(responseBody.details){
-detail += ' — ' + JSON.stringify(responseBody.details);
 }
 }
-}catch(_){}
 
-throw new Error(detail);
+if(error.cause){
+details.push('Cause: ' +
+(error.cause.message || String(error.cause)));
+}
+
+throw new Error(details.join('\n'));
 }
 
 if(data?.error){
-throw new Error(data.error);
+throw new Error(
+'Function returned an error: ' + data.error
+);
 }
 
 return data;
 }
 
-/* Temporary existing-order email test */
+/* Temporary test: existing order only */
 $('testEmailBtn').onclick = async () => {
 
 const btn = $('testEmailBtn');
@@ -403,7 +513,8 @@ const result = $('emailTestResult');
 btn.disabled = true;
 btn.textContent = 'Testing email...';
 
-result.textContent = 'Checking customer session...';
+result.textContent =
+'Checking customer session...';
 
 try{
 
@@ -413,23 +524,29 @@ await db.auth.getUser();
 if(userError) throw userError;
 
 if(!currentUser){
-throw new Error('Please sign in as the customer first.');
+throw new Error(
+'Please sign in as the customer first.'
+);
 }
 
-result.textContent = 'Sending existing order email request...';
+result.textContent =
+'Testing existing order: WW-20261203-FF8EEFD4...';
 
-const response = await sendAdminOrderEmail(TEST_ORDER_ID);
+const response =
+await sendAdminOrderEmail(TEST_ORDER_ID);
 
-console.log('WebWinkel email test response:',response);
+console.log('EMAIL TEST RESPONSE:',response);
 
 result.textContent =
-'Request completed. Response: ' + JSON.stringify(response);
+'FUNCTION RESPONSE:\n' +
+JSON.stringify(response,null,2);
 
 }catch(error){
 
-console.error('WebWinkel email test failed:',error);
+console.error('WEBWINKEL EMAIL TEST FAILED:',error);
 
-result.textContent = 'EMAIL TEST FAILED: ' +
+result.textContent =
+'EMAIL TEST FAILED\n\n' +
 (error.message || 'Unknown error');
 
 }finally{
@@ -440,7 +557,7 @@ btn.textContent = 'Test Admin Email';
 }
 };
 
-/* Submit real customer orders */
+/* Normal order submission */
 $('orderBtn').onclick = async () => {
 
 if(!cart.length || !user) return;
@@ -494,7 +611,7 @@ await sendAdminOrderEmail(data[0].order_id);
 
 }catch(emailError){
 
-console.error('send-order-email failed:',emailError);
+console.error('Admin email failed:',emailError);
 
 completed[completed.length - 1].emailError =
 emailError.message || 'Unknown email error';
@@ -529,7 +646,8 @@ setTimeout(() => location.href = 'portal.html',1800);
 }catch(e){
 
 $('message').textContent =
-e.message + (completed.length
+e.message +
+(completed.length
 ? ' Already submitted: ' +
 completed.map(x => x.name).join(', ') +
 '. Please check your Orders before trying again.'
@@ -545,5 +663,6 @@ btn.textContent = 'Order Now';
 
 init();
 </script>
+
 </body>
 </html>
