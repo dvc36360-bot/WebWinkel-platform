@@ -1,0 +1,47 @@
+
+(async () => {
+  const ORDER_ID = 'ff8eefd4-9efd-4307-a8d2-ce47aedbf38c';
+
+  console.log('WebWinkel email test started...');
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData?.session;
+
+    if (!session?.access_token) {
+      throw new Error('No active customer session. Please sign in.');
+    }
+
+    console.log('Customer session found:', session.user.email);
+
+    const { data, error } = await db.functions.invoke(
+      'send-order-email',
+      {
+        body: { order_id: ORDER_ID },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      }
+    );
+
+    if (error) {
+      console.error('EMAIL TEST FAILED:', error);
+      throw error;
+    }
+
+    console.log('EMAIL FUNCTION RESPONSE:', data);
+
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+
+    console.log('EMAIL TEST COMPLETED.');
+
+  } catch (error) {
+    console.error('WEBWINKEL EMAIL TEST ERROR:', error.message);
+  }
+})();
