@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F7F5EF">
+<title>Proof of Payment | WebWinkel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F5EF;--panel:#FFFEFB;--cream:#EAE6DC;--olive:#626C52;--ink:#30312D;--muted:#77786F;--line:#DDD8CC}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 'DM Sans',sans-serif}
+.wrap{width:min(760px,92%);margin:auto}header{border-bottom:1px solid var(--line);background:#f7f5efed}
+.bar{display:flex;align-items:center;gap:14px;padding:15px 0}.menu{font-size:22px;background:none;border:0;cursor:pointer}
+.drawer{display:none;padding:10px 0 18px;gap:16px;flex-wrap:wrap}.drawer.open{display:flex}.drawer a{color:var(--ink);text-decoration:none}
+.hero{padding:42px 0 20px}.hero h1{font:46px Fraunces,serif;margin:8px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.field{margin:15px 0}.field label{display:block;margin-bottom:6px;color:var(--muted);font-size:13px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;font:inherit}
+input:focus,select:focus{outline:2px solid var(--olive);outline-offset:1px}
+.btn{border:0;background:var(--olive);color:white;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;width:100%}
+.btn:disabled{opacity:.6;cursor:not-allowed}.muted{color:var(--muted)}
+.msg{margin-top:14px;padding:13px;background:var(--cream);border-radius:12px;overflow-wrap:anywhere;display:none}
+.msg.show{display:block}.msg.success{background:#E5F1E5;color:#285D37}.msg.error{background:#F8E5E2;color:#9A3028}
+.amount-display{background:var(--cream);padding:14px;border-radius:11px;margin-top:8px;font-weight:700;font-size:20px}
+@media(max-width:600px){.hero h1{font-size:36px}.card{padding:19px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><button class="menu" id="menu" type="button" aria-label="Open menu">☰</button><b>Proof of Payment</b></div>
+<nav class="wrap drawer" id="drawer">
+ <a href="portal.html">Dashboard</a><a href="shop.html">Shop</a><a href="notifications.html">Notifications</a>
+ <a href="proof-of-payment.html">Proof of Payment</a><a href="../index.html">Main website</a><a href="#" id="out">Sign out</a>
+</nav></header>
+<main class="wrap">
+<section class="hero"><div class="muted">Payment confirmation</div><h1>Submit your payment proof</h1>
+<p class="muted">Upload a screenshot or photo of your payment. Your payment will remain pending until WebWinkel verifies it.</p></section>
+<section class="card">
+<form id="form">
+ <div class="field"><label for="order">Order</label><select id="order" required><option value="">Loading your eligible orders…</option></select></div>
+ <div class="field"><label for="amount">Amount due (ZAR)</label><input id="amount" type="number" min="0.01" step="0.01" readonly><div class="amount-display" id="amountDisplay">R0.00</div></div>
+ <div class="field"><label for="reference">Bank reference (optional)</label><input id="reference" maxlength="120" autocomplete="off"></div>
+ <div class="field"><label for="proof">Payment screenshot or photo</label><input id="proof" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required><small class="muted">Maximum 8 MB. JPG, PNG, WebP or PDF.</small></div>
+ <button class="btn" id="submit" type="submit">Submit Proof of Payment</button>
+ <div id="msg" class="msg" aria-live="polite"></div>
+</form>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://xwosloizolfwaihmumbl.supabase.co','sb_publishable_yLNhUF0z11fHxSbBqrTpaQ_iccgGtcI');
+const $=id=>document.getElementById(id);
+let user=null,userOrders=[];
+$('menu').onclick=()=>$('drawer').classList.toggle('open');
+$('out').onclick=async e=>{e.preventDefault();await db.auth.signOut();location.href='login.html'};
+function message(text,type='success'){const box=$('msg');box.textContent=text;box.className='msg show '+type;box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function clearMessage(){$('msg').textContent='';$('msg').className='msg';}
+function money(n){return 'R'+Number(n||0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function randomFileId(){
+ if(crypto.randomUUID)return crypto.randomUUID();
+ const a=new Uint8Array(16);crypto.getRandomValues(a);
+ return [...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function init(){
+ const {data:{user:u},error}=await db.auth.getUser();
+ if(error||!u){location.href='login.html';return}
+ user=u;await loadOrders();
+}
+async function loadOrders(){
+ const select=$('order');select.innerHTML='<option value="">Loading your orders…</option>';
+ const {data:orders,error}=await db.from('orders')
+  .select('id,order_number,package_name,package_price,package_currency,payment_status')
+  .order('created_at',{ascending:false});
+ if(error){select.innerHTML='<option value="">Could not load orders</option>';message('Could not load orders: '+error.message,'error');return}
+ const {data:payments,error:paymentError}=await db.from('payments')
+  .select('order_id,status,proof_url')
+  .not('proof_url','is',null);
+ if(paymentError){select.innerHTML='<option value="">Could not check payment status</option>';message('Could not check existing payment proofs: '+paymentError.message,'error');return}
+ const pendingOrderIds=new Set((payments||[]).filter(p=>p.status==='pending').map(p=>p.order_id));
+ userOrders=(orders||[]).filter(o=>['unpaid','pending'].includes(o.payment_status)&&!pendingOrderIds.has(o.id));
+ select.innerHTML='<option value="">Choose an order</option>';
+ if(!userOrders.length){
+  select.innerHTML='<option value="">No eligible orders</option>';
+  message('You have no unpaid orders available for a new proof. If you have already submitted proof, it is awaiting review.','success');
+  return;
+ }
+ userOrders.forEach(o=>{
+  const option=document.createElement('option');option.value=o.id;
+  option.textContent=(o.order_number||'Order')+' — '+(o.package_name||'Package');
+  select.appendChild(option);
+ });
+}
+$('order').onchange=()=>{
+ clearMessage();
+ const order=userOrders.find(o=>o.id===$('order').value);
+ if(!order){$('amount').value='';$('amountDisplay').textContent='R0.00';return}
+ const price=Number(order.package_price);
+ if(!Number.isFinite(price)||price<=0){message('Invalid order amount. Please contact WebWinkel.','error');return}
+ $('amount').value=price.toFixed(2);$('amountDisplay').textContent=money(price);
+};
+function validateFile(file){
+ if(!file)throw new Error('Please select your payment proof.');
+ const allowed=['image/png','image/jpeg','image/webp','application/pdf'];
+ if(!allowed.includes(file.type))throw new Error('Please upload a PNG, JPG, WebP or PDF file.');
+ if(file.size>8*1024*1024)throw new Error('The file is larger than 8 MB.');
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();clearMessage();
+ const btn=$('submit');let uploadedPath=null;btn.disabled=true;btn.textContent='Uploading…';
+ try{
+  if(!user)throw new Error('Your session has expired. Please sign in again.');
+  const orderId=$('order').value;
+  const selectedOrder=userOrders.find(o=>o.id===orderId);
+  if(!selectedOrder)throw new Error('Please select an eligible order.');
+  const file=$('proof').files[0];validateFile(file);
+  const ext=(file.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const allowedExt=['png','jpg','jpeg','webp','pdf'];
+  if(!allowedExt.includes(ext))throw new Error('The selected file extension is not supported.');
+  uploadedPath=user.id+'/'+randomFileId()+'.'+ext;
+  const {error:uploadError}=await db.storage.from('payment-proofs').upload(uploadedPath,file,{upsert:false,contentType:file.type});
+  if(uploadError)throw uploadError;
+  btn.textContent='Submitting securely…';
+  const {data:paymentId,error:submitError}=await db.rpc('submit_customer_payment_proof',{
+   p_order_id:orderId,
+   p_reference:$('reference').value.trim()||null,
+   p_proof_url:uploadedPath
+  });
+  if(submitError)throw submitError;
+  if(!paymentId)throw new Error('Supabase did not confirm the payment submission.');
+  uploadedPath=null;
+  message('Payment proof submitted successfully. Your payment is pending WebWinkel admin verification.','success');
+  $('form').reset();$('amountDisplay').textContent='R0.00';
+  await loadOrders();
+ }catch(err){
+  console.error('Payment submission error:',err);
+  if(uploadedPath){
+   const {error:removeError}=await db.storage.from('payment-proofs').remove([uploadedPath]);
+   if(removeError)console.error('Uploaded proof cleanup failed:',removeError);
+  }
+  message('Could not submit payment proof: '+(err.message||'Unknown error'),'error');
+ }finally{btn.disabled=false;btn.textContent='Submit Proof of Payment';}
+};
+init();
+</script>
+</body>
+</html>
