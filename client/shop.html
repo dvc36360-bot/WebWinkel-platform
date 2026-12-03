@@ -30,10 +30,7 @@ color:var(--ink);
 font:15px/1.6 'DM Sans',sans-serif
 }
 
-.wrap{
-width:min(1160px,92%);
-margin:auto
-}
+.wrap{width:min(1160px,92%);margin:auto}
 
 header{
 position:sticky;
@@ -76,9 +73,7 @@ color:var(--ink);
 text-decoration:none
 }
 
-.hero{
-padding:42px 0 20px
-}
+.hero{padding:42px 0 20px}
 
 .eyebrow{
 font-size:11px;
@@ -158,10 +153,7 @@ opacity:.5;
 cursor:not-allowed
 }
 
-.cart{
-position:sticky;
-top:82px
-}
+.cart{position:sticky;top:82px}
 
 .cart h2{
 font:26px Fraunces,serif;
@@ -219,10 +211,7 @@ background:var(--cream);
 overflow-wrap:anywhere
 }
 
-.empty{
-color:var(--muted);
-padding:15px 0
-}
+.empty{color:var(--muted);padding:15px 0}
 
 .mobile-cart{display:none}
 
@@ -239,15 +228,12 @@ padding:15px 0
 
 <header>
 <div class="wrap bar">
-
 <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
-
 <strong>Shop</strong>
 
 <button class="btn mobile-cart" onclick="document.getElementById('cartPanel').scrollIntoView({behavior:'smooth'})">
 Cart (<span id="cartCountTop">0</span>)
 </button>
-
 </div>
 
 <nav class="wrap drawer" id="drawer">
@@ -281,10 +267,7 @@ Choose from the packages currently available in the WebWinkel shop.
 <aside class="card cart" id="cartPanel">
 
 <h2>Your cart</h2>
-
-<p class="muted">
-Review your selected packages before ordering.
-</p>
+<p class="muted">Review your selected packages before ordering.</p>
 
 <div id="cartItems" class="empty">
 Your cart is empty.
@@ -297,20 +280,12 @@ Your cart is empty.
 
 <div class="field">
 <label for="phone">Contact number</label>
-<input
-id="phone"
-type="tel"
-autocomplete="tel"
-placeholder="Your phone number"
-required>
+<input id="phone" type="tel" autocomplete="tel" placeholder="Your phone number" required>
 </div>
 
 <div class="field">
 <label for="notes">Order notes (optional)</label>
-<textarea
-id="notes"
-rows="3"
-placeholder="Anything we should know?"></textarea>
+<textarea id="notes" rows="3" placeholder="Anything we should know?"></textarea>
 </div>
 
 <button class="btn" id="orderBtn" style="width:100%" disabled>
@@ -368,10 +343,18 @@ return getPriceLabel(p).length > 0;
 }
 
 function displayPrice(p){
+
 const label = getPriceLabel(p);
 
 if(label){
+
+// If the admin already typed R, do not add another R.
+if(/^R\s*/i.test(label)){
 return label;
+}
+
+// Otherwise add R before the text.
+return 'R ' + label;
 }
 
 return money(p.price);
@@ -384,9 +367,7 @@ $('drawer').classList.toggle('open');
 
 $('signout').onclick = async e => {
 e.preventDefault();
-
 await db.auth.signOut();
-
 location.href = 'login.html';
 };
 
@@ -467,9 +448,7 @@ ${esc(typeof f === 'string' ? f : f.name || f.title || '')}
 </ul>
 ` : ''}
 
-<button
-class="btn"
-onclick="addToCart('${esc(p.id)}')">
+<button class="btn" onclick="addToCart('${esc(p.id)}')">
 Add to Cart
 </button>
 
@@ -478,8 +457,6 @@ Add to Cart
 `).join('')
 
 : '<div class="empty">No packages are available right now.</div>';
-
-/* AUTO ADD SELECTED PRODUCT */
 
 const selectedProduct =
 new URLSearchParams(location.search).get('product');
@@ -510,9 +487,7 @@ renderCart();
 };
 
 window.removeCart = id => {
-
 cart = cart.filter(x => x.id !== id);
-
 renderCart();
 };
 
@@ -557,22 +532,13 @@ Remove
 
 : '<div class="empty">Your cart is empty.</div>';
 
-/* TOTAL */
-
 const hasFlexiblePrice =
 cart.some(x => hasTextPrice(x));
 
-if(hasFlexiblePrice){
-
 $('cartTotal').textContent =
-'To be confirmed';
-
-}else{
-
-$('cartTotal').textContent =
-money(cart.reduce((a,x)=>a+x.price*x.qty,0));
-
-}
+hasFlexiblePrice
+? 'To be confirmed'
+: money(cart.reduce((a,x)=>a+x.price*x.qty,0));
 
 $('orderBtn').disabled = !cart.length;
 }
@@ -713,7 +679,7 @@ flexiblePrice:hasTextPrice(p)
 
 completed.push(order);
 
-/* SEND ADMIN EMAIL */
+/* SEND ADMIN ORDER EMAIL */
 
 try{
 
@@ -723,10 +689,7 @@ order.emailSent = true;
 
 }catch(emailError){
 
-console.error(
-'Admin email failed:',
-emailError
-);
+console.error('Admin email failed:',emailError);
 
 order.emailError =
 emailError.message || 'Unknown email error';
@@ -738,7 +701,6 @@ emailError.message || 'Unknown email error';
 /* CLEAR CART */
 
 cart = [];
-
 renderCart();
 
 /* RESULT */
