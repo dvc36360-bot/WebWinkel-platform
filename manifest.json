@@ -1,16 +1,18 @@
+
 {
+  "id": "./",
   "name": "WebWinkel",
   "short_name": "WebWinkel",
   "description": "WebWinkel client and admin platform",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#F7F5EF",
   "theme_color": "#F7F5EF",
   "icons": [
     {
-      "src": "./file_00000000ef6c8211931d18d9f411455e.png",
-      "sizes": "1254x1254",
+      "src": "./file_00000000b73082118e1fe81d650c350d.png",
       "type": "image/png",
       "purpose": "any"
     }
