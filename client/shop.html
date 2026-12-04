@@ -276,6 +276,11 @@ h1{
 }
 .message.error{display:block;background:#F8E9E6;color:#8F3F35}
 .message.success{display:block;background:#EAF1E7;color:#476647}
+.cart-note{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.5;
+}
 footer{
  text-align:center;
  padding:25px;
@@ -346,28 +351,33 @@ footer{
    <span id="cartTotal">R0.00</span>
   </div>
 
+  <p class="cart-note">
+   Each selected package is included once. Your final total is
+   calculated securely by WebWinkel.
+  </p>
+
   <h3>Customer details</h3>
 
   <div class="form-grid">
    <div class="field">
     <label for="customerName">Full name</label>
-    <input id="customerName" type="text" placeholder="Your full name">
+    <input id="customerName" type="text" maxlength="120" placeholder="Your full name">
    </div>
 
    <div class="field">
     <label for="customerEmail">Email address</label>
-    <input id="customerEmail" type="email" placeholder="you@example.com">
+    <input id="customerEmail" type="email" maxlength="254" placeholder="you@example.com">
    </div>
   </div>
 
   <div class="field">
    <label for="customerPhone">Phone number</label>
-   <input id="customerPhone" type="tel" placeholder="Your phone number">
+   <input id="customerPhone" type="tel" maxlength="30" placeholder="Your phone number">
   </div>
 
   <div class="field">
    <label for="orderNotes">Additional information</label>
-   <textarea id="orderNotes" placeholder="Tell us more about what you need..."></textarea>
+   <textarea id="orderNotes" maxlength="2000" placeholder="Tell us more about what you need..."></textarea>
   </div>
 
   <button class="btn" id="orderButton" style="width:100%" onclick="placeOrder()">
@@ -397,6 +407,7 @@ let productsChannel = null;
 let productsReloadTimer = null;
 let isLoadingProducts = false;
 let pendingReload = false;
+let isSubmittingOrder = false;
 
 function setLiveStatus(connected,text){
  const dot = document.getElementById("liveDot");
@@ -427,6 +438,49 @@ function escapeHTML(value){
   '"':"&quot;",
   "'":"&#039;"
  }[char]));
+}
+
+function getCurrency(product){
+ return String(product.currency || "ZAR").toUpperCase();
+}
+
+function formatMoney(amount,currency="ZAR"){
+ const number = Number(amount || 0);
+
+ try{
+  return new Intl.NumberFormat("en-ZA",{
+   style:"currency",
+   currency:currency,
+   minimumFractionDigits:2,
+   maximumFractionDigits:2
+  }).format(number);
+ }catch(error){
+  return currency+" "+number.toFixed(2);
+ }
+}
+
+function getPriceLabel(product){
+ if(product.price_label && String(product.price_label).trim()){
+  return String(product.price_label).trim();
+ }
+
+ return formatMoney(product.price,getCurrency(product));
+}
+
+function getNumericPrice(product){
+ const value = Number(product.price);
+ return Number.isFinite(value) ? value : 0;
+}
+
+function cartHasOneCurrency(){
+ if(!cart.length) return true;
+
+ const currencies = [...new Set(cart.map(item=>getCurrency(item)))];
+ return currencies.length === 1;
+}
+
+function getCartCurrency(){
+ return cart.length ? getCurrency(cart[0]) : "ZAR";
 }
 
 async function init(){
@@ -477,7 +531,7 @@ async function loadProducts(){
 
   products = data || [];
 
-  // Keep cart items in sync with the latest product information.
+  // Update cart details using the latest product records.
   cart = cart
    .filter(item=>products.some(product=>product.id===item.id))
    .map(item=>products.find(product=>product.id===item.id));
@@ -550,25 +604,6 @@ function scheduleProductsReload(){
  },500);
 }
 
-function getPriceLabel(product){
-
- if(product.price_label && String(product.price_label).trim()){
-  return String(product.price_label).trim();
- }
-
- const price = Number(product.price || 0);
-
- return "R" + price.toLocaleString("en-ZA",{
-  minimumFractionDigits:2,
-  maximumFractionDigits:2
- });
-}
-
-function getNumericPrice(product){
- const value = Number(product.price);
- return Number.isFinite(value) ? value : 0;
-}
-
 function renderProducts(){
 
  const container = document.getElementById("products");
@@ -602,6 +637,8 @@ function renderProducts(){
    ? `<ul class="features">${features.map(item=>`<li>${escapeHTML(typeof item==="string"?item:item.name||"")}</li>`).join("")}</ul>`
    : "";
 
+  const alreadyAdded = cart.some(item=>item.id===product.id);
+
   return `
    <article class="product">
     ${image}
@@ -610,8 +647,11 @@ function renderProducts(){
      <div class="description">${escapeHTML(product.description || "")}</div>
      ${featureHTML}
      <div class="price">${escapeHTML(getPriceLabel(product))}</div>
-     <button class="btn" onclick="addToCart('${product.id}')">
-      Add to order
+     <button
+      class="btn"
+      onclick="addToCart('${product.id}')"
+      ${alreadyAdded?"disabled":""}>
+      ${alreadyAdded?"Added to order":"Add to order"}
      </button>
     </div>
    </article>
@@ -625,27 +665,42 @@ function addToCart(id){
 
  if(!product) return;
 
- if(!cart.some(item=>item.id===id)){
-  cart.push(product);
+ if(cart.some(item=>item.id===id)){
+  return;
  }
 
+ if(cart.length && getCurrency(cart[0])!==getCurrency(product)){
+  showMessage(
+   "error",
+   "Products with different currencies cannot be combined in one order. Please finish your current order first."
+  );
+  return;
+ }
+
+ cart.push(product);
+
+ showMessage("success",product.name+" added to your order.");
+
+ renderProducts();
  renderCart();
 }
 
 function removeFromCart(id){
  cart = cart.filter(item=>item.id!==id);
+ renderProducts();
  renderCart();
 }
 
 function renderCart(){
 
  const container = document.getElementById("cartItems");
+ const totalElement = document.getElementById("cartTotal");
 
  if(!cart.length){
   container.innerHTML =
    '<p style="color:var(--muted);font-size:13px">Your cart is empty.</p>';
 
-  document.getElementById("cartTotal").textContent = "R0.00";
+  totalElement.textContent = "R0.00";
   return;
  }
 
@@ -663,14 +718,12 @@ function renderCart(){
 
  const total = cart.reduce((sum,item)=>sum+getNumericPrice(item),0);
 
- document.getElementById("cartTotal").textContent =
-  "R"+total.toLocaleString("en-ZA",{
-   minimumFractionDigits:2,
-   maximumFractionDigits:2
-  });
+ totalElement.textContent = formatMoney(total,getCartCurrency());
 }
 
 async function placeOrder(){
+
+ if(isSubmittingOrder) return;
 
  const button = document.getElementById("orderButton");
 
@@ -684,6 +737,11 @@ async function placeOrder(){
   return;
  }
 
+ if(!cartHasOneCurrency()){
+  showMessage("error","Please use products with the same currency in one order.");
+  return;
+ }
+
  const name = document.getElementById("customerName").value.trim();
  const email = document.getElementById("customerEmail").value.trim();
  const phone = document.getElementById("customerPhone").value.trim();
@@ -694,22 +752,44 @@ async function placeOrder(){
   return;
  }
 
+ if(email.toLowerCase() !== String(currentUser.email || "").toLowerCase()){
+  showMessage(
+   "error",
+   "Your order email must match the email address of your signed-in account."
+  );
+  return;
+ }
+
+ isSubmittingOrder = true;
  button.disabled = true;
  button.textContent = "Sending order...";
 
  try{
 
+  // Send only product IDs.
+  // The database obtains the real prices and calculates the total.
   const productIds = cart.map(item=>item.id);
 
-  const {data,error} = await db.rpc("create_customer_order",{
+  const {data,error} = await db.rpc("create_customer_order_multi",{
    p_product_ids:productIds,
    p_customer_name:name,
    p_customer_email:email,
    p_customer_phone:phone,
-   p_notes:notes
+   p_customer_notes:notes
   });
 
   if(error) throw error;
+
+  // RETURNS TABLE produces an array of rows in Supabase JS.
+  const orderResult = Array.isArray(data) ? data[0] : data;
+
+  if(!orderResult || !orderResult.order_id){
+   throw new Error("The order was not returned by the database. Please contact WebWinkel before trying again.");
+  }
+
+  const createdOrderId = orderResult.order_id;
+
+  console.log("WebWinkel order created:",orderResult);
 
   // Keep the existing order email function call.
   try{
@@ -717,6 +797,7 @@ async function placeOrder(){
    const {data:{session}} = await db.auth.getSession();
 
    if(session?.access_token){
+
     const emailResponse = await fetch(
      SUPABASE_URL + "/functions/v1/send-order-email-",
      {
@@ -727,13 +808,16 @@ async function placeOrder(){
        "apikey":SUPABASE_KEY
       },
       body:JSON.stringify({
-       order_id:data?.order_id || data?.id || data
+       order_id:createdOrderId
       })
      }
     );
 
     if(!emailResponse.ok){
-     console.warn("Order email response:",await emailResponse.text());
+     console.warn(
+      "Order email response:",
+      await emailResponse.text()
+     );
     }
    }
 
@@ -742,18 +826,24 @@ async function placeOrder(){
   }
 
   cart = [];
+  renderProducts();
   renderCart();
+
+  document.getElementById("orderNotes").value = "";
 
   showMessage(
    "success",
-   "Your order has been sent successfully! You will be redirected to your dashboard."
+   "Your order "+orderResult.order_number+
+   " has been sent successfully! Total: "+
+   formatMoney(orderResult.total_amount,getCartCurrency())+
+   ". You will be redirected to your dashboard."
   );
 
   button.textContent = "Order sent";
 
   setTimeout(()=>{
    window.location.href = "./portal.html";
-  },2200);
+  },2500);
 
  }catch(error){
 
@@ -766,6 +856,9 @@ async function placeOrder(){
 
   button.disabled = false;
   button.textContent = "Order now";
+
+ }finally{
+  isSubmittingOrder = false;
  }
 }
 
